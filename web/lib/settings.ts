@@ -113,6 +113,18 @@ export async function saveWork(input: { unit?: string; perType?: Record<string, 
 
 /** Every project's overall % from its last sync, with the current work per unit and item weights (after either
  *  changes). Returns how many changed. */
+/** One project's overall % from its last sync (after its equipment on/off changes). Returns the new %, or null. */
+export async function recalcCompletePct(key: string): Promise<string | null> {
+  await ensureHeader("Projects");
+  const p = (await readTab("Projects", true)).find((x) => ((x.project_id || "").trim() || x.project_number) === key);
+  const raw = p ? await loadResults(key) : null;
+  if (!p || !raw) return null;
+  const r = applyWeights(raw, (await loadRules()).types);
+  const pct = String(completePct(typeTotals(r.types), await loadWork(), r.summary.fields_pct));
+  if (pct !== (p.complete_pct ?? "")) await updateCell("Projects", p._row, "complete_pct", pct);
+  return pct;
+}
+
 export async function recalcCompletePcts(work?: Work): Promise<number> {
   await ensureHeader("Projects");
   const w = work ?? await loadWork();

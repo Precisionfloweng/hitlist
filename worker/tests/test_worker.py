@@ -62,6 +62,20 @@ def test_refresh_success(sample_export, tmp_path):
     assert "APP_URL is not set" in mail.sent[0].get_body(("html",)).get_content()
 
 
+def test_units_turned_off_are_left_out_of_the_sheet_but_sent_to_the_website(sample_export, tmp_path):
+    store, s, mail = make_store(), settings(tmp_path), Mailer("app@example.com", "")
+    store.append("UnitsOff", [{"project_number": "99-001", "path": "AHU-1", "off_by": "tech@example.com", "off_at": "x"},
+                              {"project_number": "99-002", "path": "AHU-2", "off_by": "tech@example.com", "off_at": "x"}])
+    store.request_refresh("99-001", "tech@example.com")
+    process_next(store, s, mail, export_fn=lambda n: sample_export)
+    p = store.project("99-001")
+    assert p["units"] == "2"                      # AHU-2 and AHU-3; AHU-1 and its VAVs and coils are OFF
+    assert {r["type"] for r in store.rows("Dashboard")} == {"AHUs"}
+    assert p["open_deficiencies"] == "2"          # punch items on OFF equipment still count
+    saved = json.loads((tmp_path / "results" / "99-001.json").read_text())
+    assert sum(len(t["units"]) for t in saved["types"]) == 7      # the website still gets every unit
+
+
 def test_second_refresh_replaces_dashboard_rows(sample_export, tmp_path):
     store, s, mail = make_store(), settings(tmp_path), Mailer("app@example.com", "")
     for _ in range(2):

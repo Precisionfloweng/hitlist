@@ -40,6 +40,8 @@ export const SCHEMA = {
   // A project's email list for sending the deficiency list, kept on the project's Contacts tab. Website only.
   // on_list: "yes" = included in the "New email" link; send_as: "to" or "cc".
   Contacts: ["project_number", "id", "name", "company", "trade", "email", "on_list", "added_by", "added_at", "position", "send_as"],
+  // parent equipment turned OFF on one project (Rules → Equipment on/off); same columns as worker/hitlist/store.py
+  UnitsOff: ["project_number", "path", "off_by", "off_at"],
   // Company-wide settings (Admin → Settings), e.g. default_tol_plus / default_tol_minus.
   Settings: ["setting", "value", "changed_by", "changed_at"],
   // Server heartbeat: "server_last_seen" (worker, every 5 min) and "down_alert_sent_for" (website).

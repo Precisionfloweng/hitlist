@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .config import Settings
-from .engine import check_project, dashboard_rows, gap_check
+from .engine import active_only, check_project, dashboard_rows, gap_check
 from .export_reader import read_export
 from .exporter import ExportError, run_export
 from .mailer import Mailer, esc
@@ -365,19 +365,22 @@ def _refresh(store: HitlistStore, settings: Settings, number: str, export_fn: Ex
     website_problem = _publish(settings, number, results)
 
     step("Updating dashboard")
+    # The website gets every unit (its Equipment on/off list needs them all); the Sheet, % complete and emails count
+    # only the equipment that's ON for this project.
+    counted = active_only(results, store.units_off(number))
 
     stamp = now_iso()
     store.replace_for_project("Dashboard", number,
-                              [{**r, "updated_at": stamp} for r in dashboard_rows(results)])
+                              [{**r, "updated_at": stamp} for r in dashboard_rows(counted)])
     d = results["deficiency_summary"]
     groups = [("status", d["by_status"]), ("open_priority", d["open_by_priority"]),
               ("open_role", d["open_by_role"]), ("open_contact", d["open_by_contact"])]
     store.replace_for_project("Deficiencies", number, [
         {"project_number": number, "group": g, "value": v, "count": c, "updated_at": stamp}
         for g, counts in groups for v, c in counts.items()])
-    s = results["summary"]
+    s = counted["summary"]
     open_high = d["open_by_priority"].get("High", 0)
-    complete = complete_pct(results, _weights(store))
+    complete = complete_pct(counted, _weights(store))
     store.append("History", [{"project_number": number, "synced_at": stamp, "fields_pct": s["fields_pct"],
                               "units_pct": s["units_pct"], "units": s["units"],
                               "open_deficiencies": d["open"], "open_high": open_high, "synced_by": by,

@@ -85,6 +85,15 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   new group / remove; `lib/weightItems.ts`; POST /api/admin/weights {work?: {unit, perType}, types: typeKey → changed fields} → `rules.saveTypeWeights`,
   one `recalcCompletePcts`). The preview GET returns the project's fields + unit codes so the page computes the job % with the draft.
 
+## Equipment on/off (per project)
+- Sheet tab UnitsOff (project_number, path, off_by, off_at): one row per OFF parent = first part of a unit's Full Path
+  (`top_of` / `topOf`). OFF leaves the parent and everything under it out; deficiencies and notes stay.
+- Worker: results JSON sent to the website keeps every unit; `engine.active_only(results, store.units_off(key))` is what the
+  Dashboard/History/Projects rows and complete_pct use. Web: `loadResults(key)` and `loadValues(key)` drop OFF units by default
+  (`{ all: true }` = everything, used by the on/off card); results.units_off = {parents, items}. `lib/unitsOffCore.ts` (client-safe:
+  activeOnly, parentRows, unitPctOf), `lib/unitsOff.ts` (load/save), POST /api/units-off (staff with edit, not customers) →
+  `settings.recalcCompletePct(key)`. UI: `rules/UnitsOffCard.tsx` on a project's Rules tab; Overview labels the % "(active equipment only)".
+
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank
   meaning "same as project_number"; a second site gets e.g. "99-083-2". URLs, Queue.project_number,

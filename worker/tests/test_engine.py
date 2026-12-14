@@ -312,3 +312,23 @@ def test_every_bundled_type_has_starter_weights():
             assert not (f.weight and f.label == "Completed"), t.key
         assert items, f"{t.key} has no weights"
         assert 90 <= sum(items.values()) <= 120, (t.key, sum(items.values()))
+
+
+def test_active_only_leaves_out_off_parents_and_their_children():
+    from hitlist.engine import active_only, top_of
+    u = lambda path, req, filled, **k: {"name": path.split("/")[-1], "path": path, "required": req, "required_filled": filled,
+                                        "optional": 0, "optional_filled": 0, **k}
+    results = {"types": [
+        {"key": "rtu", "units": [u("RTU-1", 10, 10), u("RTU-2", 10, 5)]},
+        {"key": "vav", "units": [u("RTU-1/VAV-1", 4, 4), u("RTU-2/VAV-2", 4, 0), u("RTU-2/VAV-3", 4, 2, weighted_pct=50.0)]},
+        {"key": "supply_outlet", "units": [u("RTU-1/VAV-1/SD-1", 2, 2)]},
+        {"key": "exhaust_fan", "units": [u("EF-1", 6, 6)]}],
+        "deficiencies": [{"path": "RTU-1/VAV-1", "open": True}], "summary": {}}
+    assert top_of({"path": "RTU-1/VAV-1/SD-1"}) == "RTU-1" and top_of({"path": "", "name": "EF-1"}) == "EF-1"
+    a = active_only(results, {"RTU-1", "EF-1"})
+    assert [t["key"] for t in a["types"]] == ["rtu", "vav"]                     # outlets and fans had only OFF units
+    assert [x["path"] for t in a["types"] for x in t["units"]] == ["RTU-2", "RTU-2/VAV-2", "RTU-2/VAV-3"]
+    assert a["summary"]["units"] == 3 and a["summary"]["required_fields"] == 18 and a["summary"]["required_filled"] == 7
+    assert a["types"][1]["summary"]["weighted_pct"] == 75.0                       # (100 + 50) / 2
+    assert a["deficiencies"] == results["deficiencies"]                          # punch items stay
+    assert active_only(results, set()) is results

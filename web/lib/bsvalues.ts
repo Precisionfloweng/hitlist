@@ -6,6 +6,8 @@ import { gunzipSync } from "node:zlib";
 import { del, get, put } from "@vercel/blob";
 import type { Results, TypeResult } from "./results";
 import { categoriesFor, fmtTol, TOLERANCE_CATS, type Tolerances } from "./toleranceCats";
+import { topOf } from "./unitsOffCore";
+import { loadUnitsOff } from "./unitsOff";
 
 export type BsValue = string | number | boolean;
 export type BsUnit = { name: string; path: string; v: Record<string, BsValue> };
@@ -31,14 +33,21 @@ export async function saveValues(project: string, body: Buffer) {
   return counts;
 }
 
-export async function loadValues(project: string): Promise<BsValues | null> {
+/** The project's BuildingStart values, without equipment turned OFF for it (`all` keeps everything). */
+export async function loadValues(project: string, opts: { all?: boolean } = {}): Promise<BsValues | null> {
+  let data: BsValues;
   try {
     const r = await get(pathFor(project), { access: "private", useCache: false });
     if (!r || r.statusCode !== 200 || !r.stream) return null;
-    return JSON.parse(gunzipSync(Buffer.from(await new Response(r.stream).arrayBuffer())).toString("utf8")) as BsValues;
+    data = JSON.parse(gunzipSync(Buffer.from(await new Response(r.stream).arrayBuffer())).toString("utf8")) as BsValues;
   } catch {
     return null;
   }
+  if (opts.all) return data;
+  const off = await loadUnitsOff(project);
+  if (!off.size) return data;
+  const sheets = data.sheets.map((s) => ({ ...s, units: s.units.filter((u) => !off.has(topOf(u))) })).filter((s) => s.units.length);
+  return { ...data, sheets };
 }
 
 export async function deleteValues(project: string) {

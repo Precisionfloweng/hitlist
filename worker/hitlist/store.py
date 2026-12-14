@@ -49,6 +49,8 @@ SCHEMA: dict[str, list[str]] = {
     "Tolerances": ["project_number", "category", "pct", "changed_by", "changed_at", "plus", "minus", "source", "source_note"],
     # Written by the website: a project's email list for the deficiency list (on_list "yes"/"no").
     "Contacts": ["project_number", "id", "name", "company", "trade", "email", "on_list", "added_by", "added_at", "position", "send_as"],
+    # parent equipment turned OFF on one project (Rules → Equipment on/off): it and everything under it is left out
+    "UnitsOff": ["project_number", "path", "off_by", "off_at"],
     # Written by the website (Admin -> Settings): company-wide settings, e.g. default_tol_plus / default_tol_minus.
     "Settings": ["setting", "value", "changed_by", "changed_at"],
     # Server heartbeat: name = "server_last_seen" (written by the worker every few minutes) and
@@ -299,6 +301,15 @@ class HitlistStore:
         if not rows:
             return None
         return rows_to_rules(rows)
+
+    def units_off(self, project_number: str) -> set[str]:
+        """Parent units (first part of their Full Path) turned OFF for one project. Missing tab = none."""
+        try:
+            rows = self.rows("UnitsOff")
+        except Exception:  # noqa: BLE001 - tab not created yet
+            return set()
+        return {str(r.get("path", "")).strip() for r in rows
+                if r.get("project_number") == project_number and str(r.get("path", "")).strip()}
 
     def project_rule_overrides(self, project_number: str) -> dict[tuple[str, str], str]:
         """{(type_key, field): status} for one project. Missing tab = no overrides."""

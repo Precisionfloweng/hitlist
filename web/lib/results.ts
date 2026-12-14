@@ -1,6 +1,8 @@
 // One results file per project, kept in a PRIVATE Vercel Blob store.
 import "server-only";
 import { del, get, put } from "@vercel/blob";
+import { activeOnly, topOf } from "./unitsOffCore";
+import { loadUnitsOff } from "./unitsOff";
 
 export type TypeResult = {
   key: string; name: string; export_sheet: string;
@@ -21,6 +23,8 @@ export type Results = {
   project_number: string; generated_at: string; summary: Summary; types: TypeResult[];
   untracked_sheets: Record<string, number>; deficiencies: Deficiency[]; notes?: Note[];
   gap_flags?: { type: string; unit: string; kind: string; fields: string[]; path?: string }[]; warnings: string[];
+  /** Set when equipment is turned OFF on this project: the parents and all the items left out. */
+  units_off?: { parents: number; items: number };
 };
 
 const pathFor = (project: string) => `results/${project.replace(/[^A-Za-z0-9_.-]/g, "_")}.json`;
@@ -31,14 +35,24 @@ export async function saveResults(project: string, body: string) {
   });
 }
 
-export async function loadResults(project: string): Promise<Results | null> {
+/** A project's last sync results, counting only the equipment that's ON for it (Rules → Equipment on/off).
+ *  `all`: every unit, for the on/off list itself. */
+export async function loadResults(project: string, opts: { all?: boolean } = {}): Promise<Results | null> {
+  let raw: Results;
   try {
     const r = await get(pathFor(project), { access: "private", useCache: false });
     if (!r || r.statusCode !== 200 || !r.stream) return null;
-    return JSON.parse(await new Response(r.stream).text()) as Results;
+    raw = JSON.parse(await new Response(r.stream).text()) as Results;
   } catch {
     return null;
   }
+  if (opts.all) return raw;
+  const off = await loadUnitsOff(project);
+  if (!off.size) return raw;
+  const units = raw.types.flatMap((t) => t.units);
+  const items = units.filter((u) => off.has(topOf(u))).length;
+  const parents = new Set(units.map(topOf).filter((p) => off.has(p))).size;
+  return { ...activeOnly(raw, off), units_off: { parents, items } };
 }
 
 export async function deleteResults(project: string) {

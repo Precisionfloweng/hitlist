@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-14",
+  "audience": "all",
+  "title": "Turn equipment on or off for a job",
+  "text": "A project's Rules tab now has Equipment on/off: switch a parent unit OFF (e.g. phase 1 work that's done) to leave it and everything under it out of that job's checklist and % complete."
+ },
+ {
   "date": "2026-10-29",
   "audience": "admins",
   "title": "Starting item weights for every equipment type",

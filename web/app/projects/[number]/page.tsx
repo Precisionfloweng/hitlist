@@ -126,7 +126,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ number
                   label="Last updated" title="When the technician last synced this job from the field" />
               ) : (<>
                 <Tile big={summary ? `${summary.units_complete} / ${summary.units}` : pct(p.unitsPct)} label="Items fully complete" />
-<Tile big={pct(progress ? progress.pct : p.completePct)} label="Overall complete"
+<Tile big={pct(progress ? progress.pct : p.completePct)} label={results?.units_off ? "Overall complete (active equipment only)" : "Overall complete"}
                   sub={progress && user.role === "admin" && work.unit === "minutes" ? `about ${workText(progress.left, "minutes")} of ${workText(progress.total, "minutes")} left` : undefined}
                   title="Each unit's % done, weighted by how much work one of its type is (same as Complete on the projects list)" />
               </>)}
@@ -139,6 +139,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ number
                   title={p.punchFile ? `Newest file in Deficiency Reports: ${p.punchFile}` : "From the newest file in the project's Dropbox Deficiency Reports folder"} />
               )}
             </div>
+            {results?.units_off && !customer && (
+              <div className="uo-banner" style={{ marginTop: 10 }}>
+                <b>{results.units_off.parents}</b> parent unit{results.units_off.parents === 1 ? " is" : "s are"} turned OFF on this job
+                ({results.units_off.items} items in all), so they&apos;re left out of the counts and % complete.{" "}
+                <Link href={`/projects/${encodeURIComponent(p.id)}/rules`}>Equipment on/off</Link>
+              </div>
+            )}
 
             {cust && cust.length > 0 && (<>
               <div className="ov-head">Equipment <span>· tap a card for its units</span></div>

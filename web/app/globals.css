@@ -722,3 +722,20 @@ header.top .top-drop form button { background: transparent; }
 .cw-tag-on { background: #eef2f7; color: #4a5568; }
 .cw-table .tol-input input { width: 64px; }
 @media (max-width: 720px) { .cw-done .bar { width: 60px; } }
+
+/* Rules → Equipment on/off */
+.uo-tools { gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.uo-tools input[type=search] { min-width: 240px; }
+.uo-banner { background: #fff7e6; border: 1px solid #f1d9a6; color: #7a5200; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin: 6px 0 4px; }
+.uo-banner.uo-none { background: #f3f6fa; border-color: var(--line); color: var(--muted); }
+.uo-table { width: 100%; }
+.uo-table td.r, .uo-table th.r { text-align: right; white-space: nowrap; }
+.uo-grp td { background: #fafbfd; padding-top: 10px; }
+.uo-mini { font-size: 12px; margin-left: 10px; }
+.uo-off td { color: #9aa3b2; }
+.uo-switch { position: relative; width: 42px; height: 22px; border-radius: 12px; border: 0; padding: 0; background: #2f9e5b; cursor: pointer; vertical-align: middle; }
+.uo-switch span { position: absolute; top: 3px; left: 23px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+.uo-switch.off { background: #c5ccd6; } .uo-switch.off span { left: 3px; }
+.uo-switch:disabled { cursor: default; opacity: .7; }
+.uo-state { display: inline-block; width: 30px; text-align: left; margin-left: 6px; font-size: 12px; font-weight: 600; }
+@media (max-width: 720px) { .uo-table th:nth-child(3), .uo-table td:nth-child(3) { display: none; } }

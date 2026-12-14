@@ -10,19 +10,28 @@ import { loadResults } from "@/lib/results";
 import { loadTolerances } from "@/lib/tolerances";
 import TolerancesCard from "./TolerancesCard";
 import { presentGroups } from "@/lib/toleranceCats";
-import { defaultTolerances } from "@/lib/settings";
+import { defaultTolerances, loadWork } from "@/lib/settings";
+import UnitsOffCard, { type PreviewUnit } from "./UnitsOffCard";
+import { loadUnitsOff } from "@/lib/unitsOff";
+import { parentRows, topOf, unitPctOf } from "@/lib/unitsOffCore";
+import { applyWeights } from "@/lib/weights";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProjectRulesPage({ params }: { params: Promise<{ number: string }> }) {
   const user = await requireStaff();
   const number = decodeURIComponent((await params).number);
-  const [data, rules, results, tol, def] = await Promise.all([getProject(number), loadRules(number), loadResults(number),
-    loadTolerances(number), defaultTolerances()]);
+  const [data, rules, results, tol, def, all, off, company, work] = await Promise.all([getProject(number), loadRules(number),
+    loadResults(number), loadTolerances(number), defaultTolerances(), loadResults(number, { all: true }), loadUnitsOff(number),
+    loadRules(), loadWork()]);
   if (!data) notFound();
   // Tolerance boxes only for equipment this project has (from its last sync, including untracked sheets
   // like Supply Outlet); before a first sync, all of them.
   const present = results ? presentGroups(results) : null;
+  // Equipment on/off: every unit from the last sync, with item weights applied for the % preview
+  const weighted = all ? applyWeights(all, company.types) : null;
+  const preview: PreviewUnit[] = (weighted?.types ?? []).flatMap((t) => t.units.map((u) => ({ top: topOf(u), type: t.key, pct: unitPctOf(u) })))
+    .filter((u): u is PreviewUnit => u.pct !== null);
   const changed = rules.types.reduce((n, t) => n + t.fields.filter((f) => f.status !== f.defaultStatus).length, 0);
 
   return (
@@ -30,6 +39,8 @@ export default async function ProjectRulesPage({ params }: { params: Promise<{ n
       <Header user={user} />
       <main>
         <ProjectHeader user={{ customer: false, canSync: canEdit(user) }} project={data.project} tab="rules" missingRequired={results?.summary.missing_required} rulesChanged={changed} notes={results?.notes?.length} />
+        {weighted && <UnitsOffCard project={data.project.id} rows={parentRows(weighted.types)} initialOff={[...off]}
+          canEdit={canEdit(user)} units={preview} work={work} fieldsPct={all?.summary.fields_pct ?? 100} />}
         <TolerancesCard project={data.project.id} initial={tol} canEdit={canEdit(user)} present={present} def={def} />
         <div className="card tol-card">
           <div className="card-head">

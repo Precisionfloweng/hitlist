@@ -343,6 +343,29 @@ def gap_check(previous: dict[str, Any] | None, current: dict[str, Any]) -> list[
     return flags
 
 
+def top_of(unit: dict[str, Any]) -> str:
+    """The parent unit a unit belongs to: the first part of its Full Path (a top-level unit is its own parent)."""
+    path = str(unit.get("path") or unit.get("name") or "").strip()
+    return path.split("/")[0].strip()
+
+
+def active_only(results: dict[str, Any], off: set[str]) -> dict[str, Any]:
+    """The results with parent units turned OFF (and everything under them) left out, every summary counted again.
+    Deficiencies and notes are kept (punch items on OFF equipment still show). Same as web lib/unitsOffCore.ts."""
+    if not off:
+        return results
+    types_out = []
+    for t in results["types"]:
+        units = [u for u in t["units"] if top_of(u) not in off]
+        if not units:
+            continue
+        summary = _summarize(units)
+        if any("weighted_pct" in u for u in units):
+            summary["weighted_pct"] = round(sum(u.get("weighted_pct", 100.0) for u in units) / len(units), 1)
+        types_out.append({**t, "units": units, "summary": summary})
+    return {**results, "types": types_out, "summary": _summarize([u for t in types_out for u in t["units"]])}
+
+
 def dashboard_rows(results: dict[str, Any]) -> list[dict[str, Any]]:
     """One row per equipment type, for the Dashboard tab of the Google Sheet."""
     rows = []
