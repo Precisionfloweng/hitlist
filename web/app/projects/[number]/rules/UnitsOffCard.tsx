@@ -105,8 +105,14 @@ export default function UnitsOffCard({ project, rows, initialOff, canEdit, units
                   <td colSpan={5}>
                     <button type="button" className="cw-arrow" aria-expanded={isOpen} onClick={() => toggleGroup(g.name)}>{isOpen ? "▾" : "▸"} <b>{g.name}</b></button>
                     <span className="muted"> · {on} of {g.rows.length} on</span>
-                    {canEdit && <><button type="button" className="linkish uo-mini" onClick={() => set(g.rows.map((r) => r.path), false)}>All on</button>
-                      <button type="button" className="linkish uo-mini" onClick={() => set(g.rows.map((r) => r.path), true)}>All off</button></>}
+                    <span className="uo-grp-switch">
+                      <span className="muted uo-grp-label">All {g.name}</span>
+                      <button type="button" role="switch" aria-checked={on === g.rows.length ? true : on === 0 ? false : "mixed"} disabled={!canEdit}
+                        className={on === g.rows.length ? "uo-switch" : on === 0 ? "uo-switch off" : "uo-switch mixed"}
+                        title={on ? `Turn all ${g.name} OFF` : `Turn all ${g.name} ON`} aria-label={`All ${g.name}`}
+                        onClick={() => set(g.rows.map((r) => r.path), on > 0)}><span /></button>
+                      <span className="uo-state">{on === g.rows.length ? "ON" : on === 0 ? "OFF" : "SOME"}</span>
+                    </span>
                   </td>
                 </tr>
                 {isOpen && g.rows.map((r) => {

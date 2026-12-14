@@ -739,3 +739,7 @@ header.top .top-drop form button { background: transparent; }
 .uo-switch:disabled { cursor: default; opacity: .7; }
 .uo-state { display: inline-block; width: 30px; text-align: left; margin-left: 6px; font-size: 12px; font-weight: 600; }
 @media (max-width: 720px) { .uo-table th:nth-child(3), .uo-table td:nth-child(3) { display: none; } }
+.uo-grp-switch { float: right; display: inline-flex; align-items: center; gap: 6px; }
+.uo-grp-label { font-size: 12px; }
+.uo-switch.mixed { background: #8fc9a4; } .uo-switch.mixed span { left: 13px; }
+.uo-grp .uo-state { width: 36px; }
