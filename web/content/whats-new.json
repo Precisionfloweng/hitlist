@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-16",
+  "audience": "all",
+  "title": "AI Review removed from Deficiencies",
+  "text": "The AI Review section is no longer on the Deficiencies tab. Refine on AI Tools still rewrites a deficiency, and the Notes tab keeps its AI Review."
+ },
+ {
   "date": "2026-12-14",
   "audience": "all",
   "title": "Turn equipment on or off for a job",
