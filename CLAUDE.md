@@ -94,6 +94,14 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   activeOnly, parentRows, unitPctOf), `lib/unitsOff.ts` (load/save), POST /api/units-off (staff with edit, not customers) →
   `settings.recalcCompletePct(key)`. UI: `rules/UnitsOffCard.tsx` on a project's Rules tab; Overview labels the % "(active equipment only)".
 
+## Customer punch responses
+- Deficiencies tab columns Response (customers and admins set; RESPONSES in `lib/punchCore.ts`: fixed, in_progress, scheduled,
+  need_info, disagree) and Notes (everyone but viewers; PFE replies). Sheet tab PunchActivity, append-only (project_number,
+  item_key = `path||equipment#number`, kind response|note, value, by_email/name/company/role, at); latest response wins.
+  `lib/punch.ts` load/add, POST /api/punch. No emails: `PunchNotice` on Overview and Deficiencies shows the other side's
+  updates from the last 7 days ("Name with Company"; Users column company, set on Admin → Users for customers).
+  Monday email "Ready for retest" = open items (per the local results file) whose latest response is fixed (`summary.retest_counts`).
+
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank
   meaning "same as project_number"; a second site gets e.g. "99-083-2". URLs, Queue.project_number,

@@ -10,7 +10,7 @@ import { loadTolerances, loadTolerancesWithDefaults, saveTolerances } from "./to
 import { specNote } from "./toleranceCats";
 
 const AUTO: User = { email: "Hitlist (automatic)", name: "Hitlist (automatic)", role: "admin", owner: false,
-  hasPassword: false, projects: [] };
+  hasPassword: false, projects: [], company: "" };
 const SPEC_FOLDER = "Drawings and Specs";
 const RETRY_ERROR_MS = 24 * 3600_000;
 const RUNNING_MS = 15 * 60_000;                 // a run that never finished (the function was stopped) can go again

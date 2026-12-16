@@ -216,7 +216,7 @@ export async function removeProject(number: string) {
 
 // ---- admin: users ------------------------------------------------------------------
 export type UserRow = { email: string; name: string; role: string; active: boolean; added: string; projects: string[];
-  lastSeen: string };
+  lastSeen: string; company: string };
 
 export async function listUsers(): Promise<UserRow[]> {
   const rows = await readTab("Users", true);
@@ -224,11 +224,11 @@ export async function listUsers(): Promise<UserRow[]> {
     email: u.email.trim().toLowerCase(), name: u.name, role: u.role || "tech",
     active: !["no", "false", "0"].includes((u.active || "").toLowerCase()), added: u.added,
     projects: (u.projects || "").split("|").map((x) => x.trim()).filter(Boolean),
-    lastSeen: (u.last_seen || "").slice(0, 10),
+    lastSeen: (u.last_seen || "").slice(0, 10), company: (u.company || "").trim(),
   })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function saveUser(input: { email: string; name: string; role: string; active: boolean; projects?: string[] },
+export async function saveUser(input: { email: string; name: string; role: string; active: boolean; projects?: string[]; company?: string },
                                originalEmail?: string) {
   const email = input.email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Enter a valid email address");
@@ -248,7 +248,8 @@ export async function saveUser(input: { email: string; name: string; role: strin
   const rec = { email, name: input.name.trim(), role: input.role, active: input.active ? "yes" : "no",
     added: existing?.added || new Date().toISOString().slice(0, 10),
     password_hash: existing?.password_hash || "",   // keep their password when an admin edits the row
-    projects: projects.join(" | "), last_seen: existing?.last_seen || "" };
+    projects: projects.join(" | "), last_seen: existing?.last_seen || "",
+    company: String(input.company ?? existing?.company ?? "").trim().slice(0, 80) };
   if (existing) await updateRow("Users", existing._row, rec);
   else await appendRows("Users", [rec]);
 }

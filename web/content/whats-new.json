@@ -2,6 +2,18 @@
  {
   "date": "2026-12-16",
   "audience": "all",
+  "title": "Customers can answer the punch list",
+  "text": "The Deficiencies tab has Response and Notes columns: customers mark each item (e.g. Fixed – ready for retest) and add notes, PFE replies, and a notice shows who updated it. The Monday email counts items ready for retest."
+ },
+ {
+  "date": "2026-12-16",
+  "audience": "admins",
+  "title": "Company on customer accounts",
+  "text": "Admin → Users has a Company box under each customer's name, used in punch list notices (\"Jon Smith with ABC Mechanical\")."
+ },
+ {
+  "date": "2026-12-16",
+  "audience": "all",
   "title": "AI Review removed from Deficiencies",
   "text": "The AI Review section is no longer on the Deficiencies tab. Refine on AI Tools still rewrites a deficiency, and the Notes tab keeps its AI Review."
  },

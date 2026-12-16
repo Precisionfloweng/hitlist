@@ -18,7 +18,9 @@ export const SCHEMA = {
     "complete_pct"],
   // projects: for role "customer", the project keys they may see (" | " separated)
   // last_seen: date (Central) the person last opened the app, updated at most once a day.
-  Users: ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen"],
+  Users: ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],
+  // customers' punch list responses and everyone's notes on punch items; one row per change (same columns as the worker)
+  PunchActivity: ["project_number", "item_key", "kind", "value", "by_email", "by_name", "by_company", "by_role", "at"],
   Rules: ["type_key", "type_name", "export_sheet", "sheet_confirmed", "parent_types",
     "order", "field", "columns", "status", "when",
     // completion weight in % (admins, Default Rules); fields with the same weight_group count as one item

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type U = { email: string; name: string; role: string; active: boolean; added: string; projects: string[]; lastSeen?: string };
+type U = { email: string; name: string; role: string; active: boolean; added: string; projects: string[]; lastSeen?: string; company?: string };
 
 /** "Today", "Yesterday", "Sep 28", or "Never", from a Central date like "2026-09-28". */
 function lastUsed(date?: string): string {
@@ -121,7 +121,8 @@ export default function AdminUsers({ initial, me, projects: choices }: { initial
           <tbody>
             {adding && (
               <tr style={{ background: "#f3f7fb" }}>
-                <td><input value={adding.name} placeholder="First Last" onChange={(e) => setAdding({ ...adding, name: e.target.value })} style={{ width: 170 }} /></td>
+                <td><input value={adding.name} placeholder="First Last" onChange={(e) => setAdding({ ...adding, name: e.target.value })} style={{ width: 170 }} />
+                  {adding.role === "customer" && <input value={adding.company ?? ""} placeholder="Company (e.g. ABC Mechanical)" onChange={(e) => setAdding({ ...adding, company: e.target.value })} style={{ width: 170, marginTop: 4, display: "block" }} />}</td>
                 <td><input type="email" value={adding.email} placeholder="name@precisionfloweng.com" onChange={(e) => setAdding({ ...adding, email: e.target.value })} style={{ width: 250 }} /></td>
                 <td>{roleSelect(adding.role, (v) => setAdding({ ...adding, role: v }))}
                   {adding.role === "customer" && <ProjectPicker value={adding.projects} choices={choices}
@@ -146,7 +147,8 @@ export default function AdminUsers({ initial, me, projects: choices }: { initial
               const owner = initial.find((x) => x.email === u.original)?.role === "owner";   // saved as owner
               return (
                 <tr key={u.original || i} style={u.active ? undefined : { opacity: 0.6 }}>
-                  <td><input value={u.name} onChange={(e) => set(i, { name: e.target.value })} style={{ width: 170 }} /></td>
+                  <td><input value={u.name} onChange={(e) => set(i, { name: e.target.value })} style={{ width: 170 }} />
+                    {u.role === "customer" && <input value={u.company ?? ""} placeholder="Company" aria-label={`${u.name}'s company`} onChange={(e) => set(i, { company: e.target.value })} style={{ width: 170, marginTop: 4, display: "block" }} />}</td>
                   <td><input type="email" value={u.email} onChange={(e) => set(i, { email: e.target.value })} style={{ width: 250 }} /></td>
                   <td>{roleSelect(u.role, (v) => {
                     if (v === "owner" && !confirm(`Make ${u.name} an owner?\n\nOwners have full admin access and can't be removed, turned off or changed back from the site.`)) return;

@@ -5,7 +5,7 @@ import { emailButton, sendMail } from "@/lib/mail";
 
 type Body = {
   action?: "save" | "delete" | "welcome";
-  user?: { email: string; name: string; role: string; active: boolean; projects?: string[] };
+  user?: { email: string; name: string; role: string; active: boolean; projects?: string[]; company?: string };
   original?: string;
   welcome?: boolean;
 };

@@ -27,7 +27,9 @@ SCHEMA: dict[str, list[str]] = {
                  # overall % complete by work per unit (hitlist/completion.py); the website updates it when weights change
                  "complete_pct"],
     # projects: for role "customer", the project keys they may see (" | " separated)
-    "Users": ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen"],
+    "Users": ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],
+    # customers' punch list responses and everyone's notes on punch items (website, Punch list tab); one row per change
+    "PunchActivity": ["project_number", "item_key", "kind", "value", "by_email", "by_name", "by_company", "by_role", "at"],
     "Rules": ["type_key", "type_name", "export_sheet", "sheet_confirmed", "parent_types",
               "order", "field", "columns", "status", "when",
               # completion weight in % (admins set it on Admin -> Completion weights); fields with the same weight_group count as one item
@@ -310,6 +312,18 @@ class HitlistStore:
             return set()
         return {str(r.get("path", "")).strip() for r in rows
                 if r.get("project_number") == project_number and str(r.get("path", "")).strip()}
+
+    def punch_responses(self) -> dict[str, dict[str, str]]:
+        """{project key: {item_key: latest response}} from the website's PunchActivity tab. Missing tab = none."""
+        try:
+            rows = self.rows("PunchActivity")
+        except Exception:  # noqa: BLE001 - tab not created yet
+            return {}
+        out: dict[str, dict[str, str]] = {}
+        for r in sorted(rows, key=lambda r: str(r.get("at", ""))):
+            if r.get("kind") == "response":
+                out.setdefault(str(r.get("project_number", "")), {})[str(r.get("item_key", ""))] = str(r.get("value", ""))
+        return out
 
     def project_rule_overrides(self, project_number: str) -> dict[tuple[str, str], str]:
         """{(type_key, field): status} for one project. Missing tab = no overrides."""

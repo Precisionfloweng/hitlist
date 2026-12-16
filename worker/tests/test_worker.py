@@ -516,3 +516,27 @@ def test_update_many_writes_runs_of_rows():
     store.update_many("Rules", [(r["_row"], {**r, "weight": "7"}) for r in rows])
     assert writes == [(rules[0]["_row"], 3), (rules[5]["_row"], 1)]
     assert [r["weight"] for r in store.rows("Rules")[:3]] == ["7", "7", "7"] and store.rows("Rules")[5]["weight"] == "7"
+
+
+def test_weekly_summary_counts_ready_for_retest(tmp_path):
+    from hitlist.summary import item_key
+    store, s, mail = make_store(), settings(tmp_path), Mailer("app@example.com", "")
+    now = datetime(2026, 10, 5, 12, tzinfo=timezone.utc)
+    store.update_project("99-001", last_sync=(now - timedelta(days=1)).isoformat())
+    defs = [{"path": "AHU-1", "number": "1", "open": True}, {"path": "AHU-1", "number": "2", "open": True},
+            {"path": "VAV-3", "number": "4", "open": False}]
+    s.results_dir.mkdir(parents=True)
+    (s.results_dir / "99-001.json").write_text(json.dumps({"deficiencies": defs}))
+    assert item_key(defs[0]) == "AHU-1#1"
+    act = lambda k, v, at: {"project_number": "99-001", "item_key": k, "kind": "response", "value": v,
+                            "by_email": "c@example.com", "by_name": "Casey Customer", "by_role": "customer", "at": at}
+    store.append("PunchActivity", [
+        act("AHU-1#1", "fixed", "2026-10-01T10:00:00+00:00"),
+        act("AHU-1#2", "fixed", "2026-10-01T10:00:00+00:00"),
+        act("AHU-1#2", "in_progress", "2026-10-02T10:00:00+00:00"),   # changed its mind: not ready
+        act("VAV-3#4", "fixed", "2026-10-01T10:00:00+00:00"),         # already closed by PFE: not counted
+    ])
+    send_weekly_summary(store, s, mail, now=now, dry_run=True, whats_new=[])
+    msg = next(m for m in mail.sent if m["To"] == "tech@example.com")
+    assert "Ready for retest" in msg.get_body(("html",)).get_content()
+    assert "Ready for retest: 1" in msg.get_body(("plain",)).get_content()

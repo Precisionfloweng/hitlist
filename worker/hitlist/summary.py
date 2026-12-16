@@ -28,13 +28,41 @@ def days_since(stamp: str, now: datetime | None = None) -> int | None:
     return ((now or datetime.now(timezone.utc)).astimezone().date() - when.astimezone().date()).days
 
 
-def active_projects(store: HitlistStore, now: datetime | None = None) -> list[dict[str, Any]]:
+def item_key(d: dict[str, Any]) -> str:
+    """Same key as the website's punchCore.itemKey: path (or unit name) # deficiency number."""
+    num = str(d.get("number") or "").strip() or str(d.get("text") or "").strip()[:40]
+    return f"{str(d.get('path') or d.get('equipment') or '').strip()}#{num}"
+
+
+def retest_counts(store: HitlistStore, results_dir: Path | None) -> dict[str, int]:
+    """Punch items the customer marked "Fixed – ready for retest" that are still open (per the last results file;
+    with no file, every item marked Fixed counts)."""
+    out: dict[str, int] = {}
+    for key, items in store.punch_responses().items():
+        fixed = {k for k, v in items.items() if v == "fixed"}
+        if not fixed:
+            continue
+        f = results_dir / f"{key}.json" if results_dir else None
+        if f and f.exists():
+            try:
+                defs = json.loads(f.read_text(encoding="utf-8")).get("deficiencies", [])
+                fixed &= {item_key(d) for d in defs if d.get("open", True)}
+            except (OSError, ValueError):
+                pass
+        if fixed:
+            out[key] = len(fixed)
+    return out
+
+
+def active_projects(store: HitlistStore, now: datetime | None = None, results_dir: Path | None = None) -> list[dict[str, Any]]:
+    retest = retest_counts(store, results_dir)
     out = []
     for p in store.rows("Projects"):
         if p.get("status", "").lower() in ("archived", "deleted"):
             continue
         out.append({**p, "days": days_since(p.get("last_sync", ""), now),
-                    "punch_days": days_since(p.get("punch_sent", ""), now)})
+                    "punch_days": days_since(p.get("punch_sent", ""), now),
+                    "retest": retest.get(project_key(p), 0)})
     # Never-synced first, then the stalest.
     return sorted(out, key=lambda p: (p["days"] is not None, -(p["days"] or 0)))
 
@@ -61,8 +89,8 @@ def _table(projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> str
         align = "left" if i == 0 else "center"
         return (f'align="{align}" style="text-align:{align};padding:8px 10px;background:{BRAND};color:#ffffff;'
                 f'font-family:{FONT};font-size:13px;font-weight:bold"')
-    cols = ["Project", *(["Tech"] if show_tech else []), "Last sync", "Complete", "Open deficiencies", "Possible issues",
-            "Last punch list"]
+    cols = ["Project", *(["Tech"] if show_tech else []), "Last sync", "Complete", "Open deficiencies", "Ready for retest",
+            "Possible issues", "Last punch list"]
     head = "<tr>" + "".join(f"<th {th(i)}>{c}</th>" for i, c in enumerate(cols)) + "</tr>"
     rows = []
     for i, p in enumerate(projects):
@@ -79,7 +107,7 @@ def _table(projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> str
         when = when_text(p["days"])
         when = f'<span style="color:#b42318;font-weight:bold">{when}</span>' if stale else when
         cells = [name, *([esc(p.get("tech"))] if show_tech else []), when, _pct(p), esc(p.get("open_deficiencies") or 0),
-                 _issues(p), esc(punch_text(p))]
+                 _retest(p), _issues(p), esc(punch_text(p))]
         rows.append("<tr>" + "".join(f"<td {td(n)}>{c}</td>" for n, c in enumerate(cells)) + "</tr>")
     return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
             'style="border-collapse:collapse;border:1px solid #e3e6eb">' + head + "".join(rows) + "</table>")
@@ -91,6 +119,11 @@ def punch_text(p: dict[str, Any]) -> str:
         return "None yet" if p.get("dropbox_id") else "–"
     d = p.get("punch_days")
     return "–" if d is None else when_text(d)
+
+
+def _retest(p: dict[str, Any]) -> str:
+    n = p.get("retest") or 0
+    return f'<span style="color:#1e6b39;font-weight:bold">{n}</span>' if n else "0"
 
 
 def _issue_count(p: dict[str, Any]) -> int | None:
@@ -117,6 +150,7 @@ def _text(projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> str:
         out.append(f"{p['project_number']} {p['name']}{tech}\n"
                    f"   Last sync: {when_text(p['days'])} | Complete: {_pct(p)} | "
                    f"Open deficiencies: {p.get('open_deficiencies') or 0} | "
+                   f"Ready for retest: {p.get('retest') or 0} | "
                    f"Possible issues: {'-' if _issue_count(p) is None else _issue_count(p)} | "
                    f"Last punch list: {punch_text(p)}"
                    + (f"\n   {_link(app_url, p)}" if app_url else ""))
@@ -127,7 +161,8 @@ def _body(intro: str, projects: list[dict[str, Any]], app_url: str, show_tech: b
     html = (f"<p style=\"margin:0 0 14px\">{intro}</p>" + _table(projects, app_url, show_tech)
             + f'<p style="margin:14px 0 0;font-size:12px;color:{MUTED}">Red means 7 or more days since the last sync. '
               f'Possible issues are units ticked Completed in BuildingStart with required fields still empty '
-              f'(listed on the project\'s Overview). Last punch list is the newest file in the project\'s Dropbox '
+              f'(listed on the project\'s Overview). Ready for retest is open punch items the customer marked '
+              f'"Fixed – ready for retest" on the website. Last punch list is the newest file in the project\'s Dropbox '
               f'Deficiency Reports folder.</p>')
     return html, intro + "\n\n" + _text(projects, app_url, show_tech)
 
@@ -210,7 +245,7 @@ def send_weekly_summary(store: HitlistStore, settings: Settings, mailer: Mailer,
     entries = load_whats_new(settings) if whats_new is None else whats_new
     new_tech, new_tech_text = whats_new_block(entries, admin=False, now=now, app_url=settings.app_url)
     new_admin, new_admin_text = whats_new_block(entries, admin=True, now=now, app_url=settings.app_url)
-    projects = active_projects(store, now)
+    projects = active_projects(store, now, settings.results_dir)
     by_email: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for p in projects:
         email = store.email_for(p.get("tech", ""))

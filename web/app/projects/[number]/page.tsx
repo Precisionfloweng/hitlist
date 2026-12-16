@@ -11,6 +11,8 @@ import { pct, syncLabel } from "../../format";
 import { byTypeOrder } from "@/lib/typeOrder";
 import IssuesList from "./IssuesList";
 import ProjectHeader from "./ProjectHeader";
+import PunchNotice from "./PunchNotice";
+import { loadPunchActivity } from "@/lib/punch";
 import { canEdit, canSee, requireUser } from "@/lib/auth";
 import { daysSince, getProject } from "@/lib/data";
 import { loadResults } from "@/lib/results";
@@ -22,8 +24,8 @@ export const dynamic = "force-dynamic";
 export default async function ProjectPage({ params }: { params: Promise<{ number: string }> }) {
   const user = await requireUser();
   const number = decodeURIComponent((await params).number);
-  const [data, raw, { tol, def }, tolSrc, work, rules] = await Promise.all([getProject(number), loadResults(number),
-    loadTolerancesWithDefaults(number), loadToleranceSources(number), loadWork(), loadRules()]);
+  const [data, raw, { tol, def }, tolSrc, work, rules, punch] = await Promise.all([getProject(number), loadResults(number),
+    loadTolerancesWithDefaults(number), loadToleranceSources(number), loadWork(), loadRules(), loadPunchActivity(number)]);
   const results = raw ? applyWeights(raw, rules.types) : null;   // each type's % by its completion weights, when it has them
   const progress = results ? jobProgress(typeTotals(results.types), work, results.summary.fields_pct) : null;   // job % by work per unit
   if (!data || !canSee(user, data.project.id)) notFound();
@@ -57,6 +59,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ number
       <Header user={user} />
       <main>
         <ProjectHeader user={{ customer: user.role === "customer", canSync: canEdit(user) }} project={p} tab="overview" missingRequired={summary?.missing_required} notes={results?.notes?.length} />
+        <PunchNotice rows={punch} customer={user.role === "customer"} project={number} />
         {p.lastSyncStatus.startsWith("failed") && <p className="error">The last sync failed: {p.lastSyncStatus.slice(8)}</p>}
 
         {p.lastSync ? (

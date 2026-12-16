@@ -12,7 +12,7 @@ import { checkPassword, hashPassword, passwordProblem } from "./password";
 // role "owner" in the Users tab = an admin who can't be removed, turned off or demoted from the site.
 // role "customer" = an outside person who sees only the projects listed for them, read-only.
 export type User = { email: string; name: string; role: "admin" | "tech" | "viewer" | "customer"; owner: boolean;
-  hasPassword: boolean; projects: string[] };
+  hasPassword: boolean; projects: string[]; company: string };
 
 const SESSION = "hl_session";
 const PENDING = "hl_pending";
@@ -46,7 +46,7 @@ function toUser(u: Record<string, string>): User | null {
   const role = (owner ? "admin" : ["admin", "tech", "viewer", "customer"].includes(u.role) ? u.role : "tech") as User["role"];
   const projects = (u.projects || "").split("|").map((x) => x.trim()).filter(Boolean);
   return { email: u.email.trim().toLowerCase(), name: u.name || u.email, role, owner, projects,
-    hasPassword: !!u.password_hash };
+    hasPassword: !!u.password_hash, company: (u.company || "").trim() };
 }
 
 /** Active user from the Users tab, or null. */
