@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import type { Deficiency } from "@/lib/results";
 import { foldActivity, itemKey, RESPONSES, responseOf, whoText, type ActivityRow } from "@/lib/punchCore";
+import { normNumber, photoUrl, type PhotoManifest } from "@/lib/photosCore";
+import PhotoViewer, { type Viewing } from "./PhotoViewer";
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -9,8 +11,8 @@ const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "
  * The punch list from BuildingStart, plus two Hitlist columns: the customer's Response (dropdown, saved as soon as it's
  * picked) and Notes (a thread customers and PFE both add to). Nothing here is written back to BuildingStart.
  */
-export default function DeficiencyList({ items, project, activity: initial, me }: {
-  items: Deficiency[]; project: string; activity: ActivityRow[];
+export default function DeficiencyList({ items, project, activity: initial, me, photos }: {
+  items: Deficiency[]; project: string; activity: ActivityRow[]; photos: PhotoManifest | null;
   me: { role: string; email: string; canRespond: boolean; canNote: boolean };
 }) {
   const [openOnly, setOpenOnly] = useState(false);
@@ -24,6 +26,8 @@ export default function DeficiencyList({ items, project, activity: initial, me }
   const [editing, setEditing] = useState("");               // note id being edited
   const [editText, setEditText] = useState("");
   const [err, setErr] = useState("");
+  const [viewing, setViewing] = useState<Viewing | null>(null);
+  const photosOf = (d: Deficiency) => photos?.items[normNumber(d.number)] ?? [];
   const act = useMemo(() => foldActivity(rows), [rows]);
   const priorities = [...new Set(items.map((d) => d.priority))].sort();
   const contacts = [...new Set(items.map((d) => d.contact))].sort();
@@ -61,6 +65,9 @@ export default function DeficiencyList({ items, project, activity: initial, me }
       {me.role === "customer" && <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
         The <span className="pr-tag">Response</span> and <span className="pr-tag">Notes</span> columns are yours to fill in. Everything else
         comes from PFE&apos;s punch list in BuildingStart.</p>}
+      {photos && Object.keys(photos.items).length > 0 && <p className="muted" style={{ fontSize: 12, margin: "0 0 6px" }}>
+        📷 Photos from the latest deficiency report in Dropbox: {photos.report.name}. Tap a photo to see it full size.</p>}
+      {viewing && <PhotoViewer v={viewing} onClose={() => setViewing(null)} />}
       <div className="scroll">
         <table className="pr-table">
           <thead><tr><th>No.</th><th>Equipment</th><th>Deficiency</th><th>Priority</th><th>Status</th><th>Role</th><th>Contact</th><th>Due</th>
@@ -73,7 +80,20 @@ export default function DeficiencyList({ items, project, activity: initial, me }
               return (
                 <tr key={key + i}>
                   <td>{d.number}</td><td title={d.path}>{d.equipment}<div className="muted" style={{ fontSize: 12 }}>{d.item_type}</div></td>
-                  <td style={{ maxWidth: 380 }}>{d.text}</td>
+                  <td style={{ maxWidth: 380 }}>{d.text}
+                    {photosOf(d).length > 0 && (
+                      <div className="pr-thumbs">
+                        {photosOf(d).map((ph, k) => (
+                          <button key={ph.id} type="button" className="pr-thumb" aria-label={`Photo ${k + 1} for item ${d.number}`}
+                            onClick={() => setViewing({ title: `Item ${d.number} · ${d.equipment}`, text: d.text, index: k,
+                              photos: photosOf(d).map((x) => ({ src: photoUrl(project, x.id), captured: x.captured })) })}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={photoUrl(project, ph.id)} alt="" loading="lazy" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </td>
                   <td><span className={`pill ${d.priority === "High" ? "bad" : d.priority === "Medium" ? "warn" : "gray"}`}>{d.priority}</span></td>
                   <td>{d.status}</td><td>{d.role}</td><td>{d.contact}</td><td>{d.date_due}</td>
                   <td className="pr-col">

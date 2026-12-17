@@ -1,6 +1,12 @@
 [
  {
   "date": "2026-12-17",
+  "audience": "all",
+  "title": "Photos on the punch list",
+  "text": "Punch items on the Deficiencies tab now show the photos from the latest deficiency report saved in the project's Dropbox Deficiency Reports folder. Tap one to see it full size; customers see them too."
+ },
+ {
+  "date": "2026-12-17",
   "audience": "admins",
   "title": "Hitlist emails from your work Outlook",
   "text": "Admin → Settings has an Email sender card: connect your Outlook and Hitlist's emails (sign-in codes, welcome emails, Monday email) come from your work address instead of Gmail, so customers' email systems don't block them."

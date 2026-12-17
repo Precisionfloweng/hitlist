@@ -5,6 +5,7 @@ import Breakdown from "./Breakdown";
 import DeficiencyList from "./DeficiencyList";
 import PunchNotice from "../PunchNotice";
 import { loadPunchActivity } from "@/lib/punch";
+import { loadPhotoManifest } from "@/lib/photos";
 import { canEdit, canSee, requireUser } from "@/lib/auth";
 import { getProject } from "@/lib/data";
 import { loadResults } from "@/lib/results";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function DeficienciesPage({ params }: { params: Promise<{ number: string }> }) {
   const user = await requireUser();
   const number = decodeURIComponent((await params).number);
-  const [data, results, activity] = await Promise.all([getProject(number), loadResults(number), loadPunchActivity(number, true)]);
+  const [data, results, activity, photos] = await Promise.all([getProject(number), loadResults(number), loadPunchActivity(number, true), loadPhotoManifest(number)]);
   if (!data || !canSee(user, data.project.id)) notFound();
   const { project: p, deficiencies } = data;
   const group = (g: string) => deficiencies.filter((d) => d.group === g)
@@ -34,7 +35,7 @@ export default async function DeficienciesPage({ params }: { params: Promise<{ n
               <Breakdown title="Open by assigned contact" rows={group("open_contact")} />
               <Breakdown title="All by status" rows={group("status")} showTotal />
             </div>
-            {results ? <DeficiencyList items={results.deficiencies} project={number} activity={activity}
+            {results ? <DeficiencyList items={results.deficiencies} project={number} activity={activity} photos={photos}
               me={{ role: user.role, email: user.email, canRespond: user.role === "customer" || user.role === "admin", canNote: user.role !== "viewer" }} /> :
               <p className="muted">The full list appears after the next sync.</p>}
           </>

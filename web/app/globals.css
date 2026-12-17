@@ -764,3 +764,18 @@ button.linkish.pr-add { font-size: 12px; font-weight: 600; color: #1f5fa8; }
 .pr-own { display: flex; gap: 10px; margin-top: 2px; }
 .pr-own button.linkish { font-size: 11px; padding: 0; color: #1f5fa8; }
 .pr-removed { font-size: 12px; font-style: italic; margin-bottom: 4px; padding: 2px 8px; }
+
+/* Punch item photos */
+.pr-thumbs { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.pr-thumb { padding: 0; border: 1px solid #cfd8e3; border-radius: 6px; overflow: hidden; width: 64px; height: 48px; background: #eef2f7; box-shadow: none; }
+.pr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-back { position: fixed; inset: 0; background: rgba(12, 20, 32, .78); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pv-box { background: #fff; border-radius: 10px; max-width: min(960px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.pv-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e3e8ef; gap: 12px; }
+.pv-head button.linkish { font-size: 20px; color: #333; }
+.pv-img { position: relative; background: #111; display: flex; justify-content: center; }
+.pv-img img { max-width: 100%; max-height: 70vh; display: block; }
+.pv-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.85); border: 0; border-radius: 50%; width: 42px; height: 42px; font-size: 26px; line-height: 1; padding: 0; }
+.pv-prev { left: 10px; } .pv-next { right: 10px; }
+.pv-foot { padding: 8px 14px 0; font-size: 12px; }
+.pv-text { padding: 4px 14px 12px; font-size: 14px; }

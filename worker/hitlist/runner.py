@@ -154,6 +154,7 @@ def process_docs_job(store: HitlistStore, settings: Settings, job: dict[str, str
                                     now=now_iso())
         local.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
         _save_punch_list(store, number, dbx, folder)
+        _save_photos(settings, number, dbx, folder, step)
         n = len(manifest["files"])
         status = f"ok: {n} file{'s' if n != 1 else ''}" + (f", {len(manifest['skipped'])} skipped" if manifest["skipped"] else "")
         store.update_project(number, docs_updated=now_iso(), docs_status=status)
@@ -184,6 +185,32 @@ def _taken_folders(dbx, projects: list[dict[str, str]], project: dict[str, str])
                 continue
             out.add(o["dropbox_id"])
     return out
+
+
+def _save_photos(settings: Settings, number: str, dbx, folder: dict, step=None) -> None:
+    """Punch item photos from the newest deficiency report PDF, for the Deficiencies tab. Never fails the update."""
+    import requests
+    from .photos import update_photos
+    url = app_url(settings)
+    if not url or not settings.worker_secret:
+        return
+    headers = {"x-worker-secret": settings.worker_secret}
+
+    def send_photo(pid: str, jpeg: bytes) -> None:
+        r = requests.post(f"{url}/api/worker/photos/{number}", params={"id": pid}, data=jpeg, timeout=120,
+                          headers={**headers, "content-type": "image/jpeg"})
+        r.raise_for_status()
+
+    def send_manifest(m: dict) -> None:
+        r = requests.post(f"{url}/api/worker/photos/{number}", json=m, timeout=60, headers=headers)
+        r.raise_for_status()
+    try:
+        if step:
+            step("Checking the deficiency report for photos")
+        msg = update_photos(dbx, folder, settings.results_dir / "photos" / f"{number}.json", send_photo, send_manifest)
+        log.info("Photos for %s: %s", number, msg)
+    except Exception:  # noqa: BLE001
+        log.warning("Could not send the punch list photos for %s", number, exc_info=True)
 
 
 def _save_punch_list(store: HitlistStore, number: str, dbx, folder: dict) -> None:
@@ -549,7 +576,7 @@ def cleanup_deleted(store: HitlistStore, settings: Settings) -> list[str]:
     safe = lambda k: k.replace("/", "_")  # noqa: E731
     keep = {safe(k) for k in keys}
     removed = []
-    for folder in (settings.results_dir, settings.docs_dir, settings.results_dir / "values"):
+    for folder in (settings.results_dir, settings.docs_dir, settings.results_dir / "values", settings.results_dir / "photos"):
         for f in (folder.glob("*.json") if folder.exists() else []):
             if f.stem not in keep:
                 f.unlink(missing_ok=True)

@@ -103,6 +103,15 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   updates from the last 7 days ("Name with Company"; Users column company, set on Admin → Users for customers).
   Monday email "Ready for retest" = open items (per the local results file) whose latest response is fixed (`summary.retest_counts`).
 
+## Punch item photos
+- Worker `hitlist/photos.py`: during each docs job (`runner._save_photos`, never fails the job) the newest PDF in Deficiency Reports
+  (`newest_report`) is read when its content_hash changed: `extract_photos` matches each image to the "Issue ID: NNNN" above it
+  (carries over to the next page; images used on several pages or in the header band = logo, skipped), JPEG ≤1200 px.
+  Each new photo → POST /api/worker/photos/{key}?id=<sha1-20> (JPEG), then the manifest JSON {report, items: {number without
+  leading zeros: [{id, captured}]}}; items not in the newest report keep earlier photos. Local record results/photos/<key>.json.
+- Web `lib/photos.ts` (Blob photos/<key>/<id>.jpg + manifest.json, private), `lib/photosCore.ts` (normNumber, photoUrl),
+  GET /api/photos/{key}/{id} (anyone who canSee the project, customers too). DeficiencyList thumbnails + `PhotoViewer`.
+
 ## Email sender (Outlook)
 - Entra app "Hitlist" (single tenant), delegated Mail.Send + offline_access + User.Read; Vercel env MS_CLIENT_ID / MS_TENANT_ID /
   MS_CLIENT_SECRET (secret expires after 24 months). `lib/outlook.ts`: Connect my Outlook (/api/outlook/start → Microsoft →

@@ -561,3 +561,58 @@ def test_mailer_sends_through_the_website_then_falls_back(monkeypatch):
     assert calls[0] == ("https://site.example/api/worker/mail", ["boss@example.com"], "s" * 20)
     m.send(["boss@example.com"], "Again", "<p>Hi</p>")             # website refused; no Gmail password -> nothing more
     assert len(calls) == 2 and not smtp_used
+
+
+def _report_pdf(path, items):
+    """A made-up deficiency report: a logo on every page, then 'Issue ID' blocks with photos under some."""
+    import pymupdf
+    doc = pymupdf.open()
+    logo = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 300, 60), False)
+    logo.clear_with(200)
+    logo_bytes = logo.tobytes("png")
+    for page_items in items:
+        page = doc.new_page()
+        page.insert_image(pymupdf.Rect(170, 18, 470, 76), stream=logo_bytes)
+        y = 100
+        for num, n_photos in page_items:
+            page.insert_text((54, y), f"Issue ID: {num} Status: Open Issue Priority: High")
+            y += 20
+            for k in range(n_photos):
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 400, 300), False)
+                pix.clear_with(40 + 60 * k + int(num) % 50)
+                page.insert_image(pymupdf.Rect(54 + 180 * k, y, 230 + 180 * k, y + 130), stream=pix.tobytes("png"))
+            if n_photos:
+                y += 135
+                page.insert_text((54, y), "Captured: 10/6/2026 8:54 AM")
+            y += 30
+    doc.save(path)
+
+
+def test_photos_are_matched_to_their_items_and_the_logo_is_skipped(tmp_path):
+    from hitlist.photos import extract_photos, norm_number
+    pdf = tmp_path / "r.pdf"
+    _report_pdf(pdf, [[("0009", 0), ("0026", 2)], [("0055", 1), ("0060", 0)]])
+    got = extract_photos(pdf)
+    assert sorted(got) == ["26", "55"]
+    assert len(got["26"]) == 2 and len(got["55"]) == 1
+    assert got["26"][0]["captured"] == "10/6/2026 8:54 AM" and got["26"][0]["jpeg"][:2] == b"\xff\xd8"
+    assert norm_number("0026") == "26" and norm_number("0") == "0"
+
+
+def test_update_photos_sends_only_new_photos_once(tmp_path):
+    from hitlist.photos import update_photos
+    pdf = tmp_path / "r.pdf"
+    _report_pdf(pdf, [[("0026", 1)]])
+
+    class Dbx:
+        def folders(self, path): return [{".tag": "folder", "name": "Deficiency Reports", "path_lower": "/p/dr"}]
+        def list_all(self, path): return [{".tag": "file", "name": "Job TAB Deficiency Report 12-14-26.pdf", "id": "id:1",
+                                           "content_hash": "h1", "client_modified": "2026-12-14T12:00:00Z"}]
+        def download(self, path, dest): dest.write_bytes(pdf.read_bytes()); return dest
+
+    sent, manifests = [], []
+    local = tmp_path / "photos" / "99-001.json"
+    msg = update_photos(Dbx(), {"path_lower": "/p"}, local, lambda i, b: sent.append(i), manifests.append)
+    assert msg.startswith("1 photo") and len(sent) == 1 and list(manifests[0]["items"]) == ["26"]
+    assert update_photos(Dbx(), {"path_lower": "/p"}, local, lambda i, b: sent.append(i), manifests.append) == "unchanged"
+    assert len(sent) == 1
