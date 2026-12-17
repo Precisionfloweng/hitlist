@@ -110,7 +110,9 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   `sendAs` = Graph /me/sendMail (copy in Sent Items). Settings mail_from = the admin whose Outlook sends Hitlist's emails (blank = Gmail);
   `lib/mail.ts` `sendMail` uses it and throws on refusal, except sign-in codes (`fallback: true` → Gmail). Admin → Settings "Email sender"
   card (`EmailSender.tsx`, POST /api/outlook/manage use|gmail|disconnect|test). The worker's Mailer posts to /api/worker/mail
-  (x-worker-secret) and falls back to its own Gmail if that fails. Later: each tech connects for their own punch emails.
+  (x-worker-secret) and falls back to its own Gmail if that fails. Later: each tech connects for their own punch emails. Techs are NOT admins: their Connect my
+  Outlook button must live on a page they can open (their account page / project Contacts tab), and /api/outlook/callback must
+  send them back there, not to /admin/settings.
 
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank
