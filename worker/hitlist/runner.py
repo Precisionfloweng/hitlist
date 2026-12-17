@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import inspect
 import json
 import logging
@@ -60,6 +62,9 @@ def process_next(store: HitlistStore, settings: Settings, mailer: Mailer,
     if job.get("kind") == "docs":
         process_docs_job(store, settings, job)
         return True
+    if job.get("kind") == "report":
+        process_report_job(store, settings, job, export_fn or default_export_fn(settings))
+        return True
     export_fn = export_fn or default_export_fn(settings)
     number = job["project_number"]
     store.set_job(job, status=RUNNING, started_at=now_iso(), message="Starting")
@@ -88,6 +93,66 @@ def process_next(store: HitlistStore, settings: Settings, mailer: Mailer,
         _email_website_problem(settings, mailer, job, project, results["values_problem"], what="values")
     queue_docs_update(store, settings, number, job.get("requested_by", ""))
     return True
+
+
+# ---- deficiency report (punch list PDF) -------------------------------------------------------
+def default_report_fn(settings: Settings):
+    def build(number: str, name: str, step: StepFn, out_dir: Path) -> Path:
+        from .buildingstart import download_deficiency_report
+        return download_deficiency_report(number, out_dir, settings.buildingstart_username, settings.buildingstart_password,
+                                          settings.browser_session_dir, status=step, project_name=name,
+                                          debug_dir=Path("logs") / "buildingstart_debug")
+    return build
+
+
+def process_report_job(store: HitlistStore, settings: Settings, job: dict[str, str], export_fn: ExportFn,
+                       report_fn=None, dbx=None, day: date | None = None) -> None:
+    """Sync the project, have BuildingStart build its Deficiency Report, check that it lists exactly the Open and
+    Recheck items, and add it to the project's Dropbox Deficiency Reports folder (photos follow from it)."""
+    from .dropbox import Dropbox, DropboxError
+    from .documents import DocsError
+    from .punchreport import ReportError, active_ids, check_report, report_name, save_report
+
+    number = job["project_number"]
+    store.set_job(job, status=RUNNING, started_at=now_iso(), message="Syncing first")
+    step = _stepper(store, job)
+    project = store.project(number)
+    try:
+        if project is None:
+            raise ReportError(f"Project {number} is not on the Projects list")
+        if not settings.dropbox_ready:
+            raise ReportError("Dropbox isn't set up on the server yet (python -m hitlist dropbox-setup)")
+        results = _refresh(store, settings, number, export_fn, step, project, by=_who(store, job.get("requested_by", "")))
+        expected = active_ids(results)
+        if not expected:
+            store.set_job(job, status=DONE, finished_at=now_iso(), message="No Open or Recheck items, so no report was made")
+            return
+        out_dir = settings.export_dir / number.replace("/", "_") / "reports"
+        pdf = (report_fn or default_report_fn(settings))(project.get("project_number") or number, project.get("name", ""),
+                                                         step, out_dir)
+        step("Checking the report")
+        check_report(pdf, expected)
+        step("Saving the report to Dropbox")
+        dbx = dbx or Dropbox(settings.dropbox_app_key, settings.dropbox_app_secret, settings.dropbox_refresh_token)
+        dbx.use_team_space()
+        folder = _project_folder(store, settings, dbx, number, project)
+        name = report_name(project.get("name", ""), day or date.today())
+        saved = save_report(dbx, folder, pdf, name)
+        _save_photos(settings, number, dbx, folder, step)
+        _save_punch_list(store, number, dbx, folder)
+        n = len(expected)
+        store.set_job(job, status=DONE, finished_at=now_iso(),
+                      message=f"Saved {saved.get('name', name)} to Dropbox ({n} item{'s' if n != 1 else ''})")
+    except Exception as exc:  # noqa: BLE001 - shown on the website; the worker keeps going
+        log.exception("Deficiency report for %s failed", number)
+        if isinstance(exc, (ReportError, DocsError, DropboxError)):
+            message = str(exc)
+        elif isinstance(exc, ExportError):
+            message = "The sync before the report failed: " + friendly_error(exc, job.get("message", ""))
+        else:
+            message = (f"Building the report in BuildingStart failed at \"{job.get('message', '')}\" ({type(exc).__name__}). "
+                       f"A screenshot was saved on the server in logs/buildingstart_debug.")
+        store.set_job(job, status=FAILED, finished_at=now_iso(), message=message[:500])
 
 
 # ---- project documents (Dropbox) ------------------------------------------------------------
@@ -120,30 +185,7 @@ def process_docs_job(store: HitlistStore, settings: Settings, job: dict[str, str
             raise DocsError("Dropbox isn't set up on the server yet (python -m hitlist dropbox-setup)")
         dbx = dbx or Dropbox(settings.dropbox_app_key, settings.dropbox_app_secret, settings.dropbox_refresh_token)
         dbx.use_team_space()
-        folder = None
-        if project.get("dropbox_id"):
-            try:
-                folder = dbx.metadata(project["dropbox_id"])
-            except DropboxError:
-                folder = None                       # moved out of reach or deleted: look again below
-        if folder is None and project.get("dropbox_path", "").strip():
-            path = dropbox_path_from(project["dropbox_path"])
-            try:
-                folder = dbx.metadata(path)
-            except DropboxError:
-                raise DocsError(f"No Dropbox folder at {path}. Choose it with Set folder on the project's AI Tools tab.")
-        if folder is None:
-            real = project.get("project_number") or number
-            taken = _taken_folders(dbx, store.rows("Projects"), project)
-            folder = find_project_folder(dbx, settings.dropbox_tech_folder, real, project.get("name", ""), taken,
-                                         project.get("tech", ""))
-            if folder is None:
-                raise DocsError(f"No folder starting with {project.get('project_number') or number} in the "
-                                f"technician folders. Choose it with Set folder on the project's AI Tools tab.")
-        if folder.get(".tag") != "folder":
-            raise DocsError("That Dropbox path is a file, not a folder.")
-        folder = documents_folder(dbx, folder, project.get("name", ""))
-        store.update_project(number, dropbox_id=folder["id"], dropbox_path=folder.get("path_display", ""))
+        folder = _project_folder(store, settings, dbx, number, project)
 
         settings.docs_dir.mkdir(parents=True, exist_ok=True)
         local = settings.docs_dir / f"{number}.json"
@@ -168,6 +210,37 @@ def process_docs_job(store: HitlistStore, settings: Settings, job: dict[str, str
                 store.update_project(number, docs_status=f"failed: {message[:150]}")
             except Exception:  # noqa: BLE001
                 pass
+
+
+def _project_folder(store: HitlistStore, settings: Settings, dbx, number: str, project: dict[str, str]) -> dict:
+    """The project's documents folder in Dropbox: the saved one, a pasted path, or found by job number and name."""
+    from .documents import DocsError, documents_folder, dropbox_path_from, find_project_folder
+    from .dropbox import DropboxError
+    folder = None
+    if project.get("dropbox_id"):
+        try:
+            folder = dbx.metadata(project["dropbox_id"])
+        except DropboxError:
+            folder = None                       # moved out of reach or deleted: look again below
+    if folder is None and project.get("dropbox_path", "").strip():
+        path = dropbox_path_from(project["dropbox_path"])
+        try:
+            folder = dbx.metadata(path)
+        except DropboxError:
+            raise DocsError(f"No Dropbox folder at {path}. Choose it with Set folder on the project's AI Tools tab.")
+    if folder is None:
+        real = project.get("project_number") or number
+        taken = _taken_folders(dbx, store.rows("Projects"), project)
+        folder = find_project_folder(dbx, settings.dropbox_tech_folder, real, project.get("name", ""), taken,
+                                     project.get("tech", ""))
+        if folder is None:
+            raise DocsError(f"No folder starting with {project.get('project_number') or number} in the "
+                            f"technician folders. Choose it with Set folder on the project's AI Tools tab.")
+    if folder.get(".tag") != "folder":
+        raise DocsError("That Dropbox path is a file, not a folder.")
+    folder = documents_folder(dbx, folder, project.get("name", ""))
+    store.update_project(number, dropbox_id=folder["id"], dropbox_path=folder.get("path_display", ""))
+    return folder
 
 
 def _taken_folders(dbx, projects: list[dict[str, str]], project: dict[str, str]) -> set[str]:

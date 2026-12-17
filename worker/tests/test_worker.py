@@ -616,3 +616,85 @@ def test_update_photos_sends_only_new_photos_once(tmp_path):
     assert msg.startswith("1 photo") and len(sent) == 1 and list(manifests[0]["items"]) == ["26"]
     assert update_photos(Dbx(), {"path_lower": "/p"}, local, lambda i, b: sent.append(i), manifests.append) == "unchanged"
     assert len(sent) == 1
+
+
+class _FakeDbx:
+    """A project folder with Drawings and Specs and Submittal but no Deficiency Reports folder yet."""
+    def __init__(self):
+        self.tree = {"/jobs/99-001 sample building": ["Drawings and Specs", "Submittal"]}
+        self.created, self.uploaded = [], []
+
+    def use_team_space(self): return True
+
+    def metadata(self, path):
+        return {".tag": "folder", "id": "id:job", "name": "99-001 Sample Building",
+                "path_lower": "/jobs/99-001 sample building", "path_display": "/Jobs/99-001 Sample Building"}
+
+    def folders(self, path):
+        return [{".tag": "folder", "name": n, "path_lower": f"{path}/{n.lower()}", "path_display": f"{path}/{n}"}
+                for n in self.tree.get(path, [])]
+
+    def list_all(self, path): return [{".tag": "file", "name": n.split("/")[-1], "client_modified": "2026-12-17T13:00:00Z"}
+                                      for n, _ in self.uploaded]
+
+    def create_folder(self, path):
+        self.created.append(path)
+        parent, name = path.rsplit("/", 1)
+        self.tree.setdefault(parent.lower(), []).append(name)
+        return {".tag": "folder", "name": name, "path_lower": path.lower(), "path_display": path}
+
+    def upload_new(self, path, data):
+        self.uploaded.append((path, data))
+        return {"name": path.rsplit("/", 1)[-1], "path_display": path}
+
+
+def _report_settings(tmp_path):
+    s = settings(tmp_path)
+    s.dropbox_app_key, s.dropbox_app_secret, s.dropbox_refresh_token = "k", "s", "t"
+    s.export_dir = tmp_path / "exports"
+    return s
+
+
+def test_report_job_saves_the_checked_report_to_a_new_deficiency_reports_folder(tmp_path, sample_export):
+    from datetime import date
+    from hitlist.runner import process_report_job
+    store, s = make_store(), _report_settings(tmp_path)
+    store.update_project("99-001", dropbox_id="id:job")
+    store.request_refresh("99-001", "tech@example.com", kind="report")
+    job = store.next_job()
+
+    def report_fn(number, name, step, out_dir):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _report_pdf(out_dir / "r.pdf", [[("0001", 0), ("0003", 0)]])     # the two Open items in the sample export
+        return out_dir / "r.pdf"
+    dbx = _FakeDbx()
+    process_report_job(store, s, job, lambda n: sample_export, report_fn=report_fn, dbx=dbx, day=date(2026, 12, 17))
+    done = next(j for j in store.rows("Queue") if j.get("kind") == "report")
+    assert done["status"] == "done", done["message"]
+    assert dbx.created == ["/Jobs/99-001 Sample Building/Deficiency Reports"]
+    assert dbx.uploaded[0][0] == "/Jobs/99-001 Sample Building/Deficiency Reports/Sample Building TAB Deficiency Report 12-17-26.pdf"
+    assert "2 items" in done["message"]
+
+
+def test_report_job_refuses_a_report_that_does_not_match_the_open_items(tmp_path, sample_export):
+    from hitlist.runner import process_report_job
+    store, s = make_store(), _report_settings(tmp_path)
+    store.update_project("99-001", dropbox_id="id:job")
+    store.request_refresh("99-001", "tech@example.com", kind="report")
+    job = store.next_job()
+
+    def report_fn(number, name, step, out_dir):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _report_pdf(out_dir / "r.pdf", [[("0001", 0), ("0002", 0), ("0003", 0)]])   # 0002 is Fixed: filter changed
+        return out_dir / "r.pdf"
+    dbx = _FakeDbx()
+    process_report_job(store, s, job, lambda n: sample_export, report_fn=report_fn, dbx=dbx)
+    done = next(j for j in store.rows("Queue") if j.get("kind") == "report")
+    assert done["status"] == "failed" and "doesn't match" in done["message"] and "Nothing was saved" in done["message"]
+    assert not dbx.uploaded
+
+
+def test_report_name_drops_characters_windows_does_not_allow():
+    from datetime import date
+    from hitlist.punchreport import report_name
+    assert report_name('Job: "A/B" Site.', date(2026, 1, 5)) == "Job AB Site TAB Deficiency Report 01-05-26.pdf"

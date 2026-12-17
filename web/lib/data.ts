@@ -41,7 +41,7 @@ function isActive(q: Rec, now = Date.now()) {
 /** Sync jobs only: document updates ("docs") have their own status on AI Tools. */
 const isSync = (q: Rec) => !q.kind;
 
-export function jobFor(number: string, queue: Rec[], kind: "" | "docs" = ""): SyncJob | null {
+export function jobFor(number: string, queue: Rec[], kind: "" | "docs" | "report" = ""): SyncJob | null {
   const mine = queue.filter((q) => q.project_number === number && (kind ? q.kind === kind : isSync(q)))
     .sort((a, b) => a.requested_at.localeCompare(b.requested_at));
   const last = mine[mine.length - 1];
@@ -276,6 +276,23 @@ export async function requestDocs(number: string, by: User): Promise<"queued" | 
   const id = now.toISOString().replace(/\D/g, "").slice(0, 17) + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
   await appendRows("Queue", [{ id, project_number: number, requested_by: by.email,
     requested_at: now.toISOString().replace(/\.\d+Z$/, "+00:00"), status: "queued", kind: "docs" }]);
+  return "queued";
+}
+
+export async function reportJob(number: string): Promise<SyncJob | null> {
+  return jobFor(number, await readTab("Queue", 3_000), "report");
+}
+
+/** Ask the server to sync the project, have BuildingStart build the deficiency report, and save it to Dropbox. */
+export async function requestReport(number: string, by: User): Promise<"queued" | "already" | "missing"> {
+  const { Projects, Queue } = await readTabs(["Projects", "Queue"], true);
+  if (!Projects.some((p) => keyOf(p) === number)) return "missing";
+  if (Queue.some((q) => q.project_number === number && q.kind === "report" && isActive(q))) return "already";
+  await ensureHeader("Queue");
+  const now = new Date();
+  const id = now.toISOString().replace(/\D/g, "").slice(0, 17) + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+  await appendRows("Queue", [{ id, project_number: number, requested_by: by.email,
+    requested_at: now.toISOString().replace(/\.\d+Z$/, "+00:00"), status: "queued", kind: "report" }]);
   return "queued";
 }
 

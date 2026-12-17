@@ -1,7 +1,8 @@
-"""Read-only access to the company Dropbox (project documents), through Dropbox's API.
+"""Access to the company Dropbox (project documents), through Dropbox's API.
 
-The app is a "Scoped access / Full Dropbox" app with only the files.metadata.read and files.content.read
-permissions. Its key, secret and refresh token live in the server's .env (never in GitHub):
+The app is a "Scoped access / Full Dropbox" app with files.metadata.read, files.content.read and (for saving
+deficiency reports) files.content.write. Hitlist only ever adds: a "Deficiency Reports" folder when a project has
+none, and new report PDFs. It never edits, moves or deletes anything. Its key, secret and refresh token live in the server's .env (never in GitHub):
 DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN. Set up once with `python -m hitlist dropbox-setup`.
 """
 
@@ -126,6 +127,32 @@ class Dropbox:
                 for chunk in r.iter_content(1 << 20):
                     f.write(chunk)
         return dest
+
+    # ---- writing: only ever adds (a new folder, a new file); never edits, moves or deletes ----
+    def create_folder(self, path: str) -> dict:
+        """Make a folder (needs the files.content.write permission). Returns its metadata."""
+        try:
+            return self._post("files/create_folder_v2", {"path": path, "autorename": False})["metadata"]
+        except DropboxError as e:
+            if "missing_scope" in str(e) or "files.content.write" in str(e):
+                raise DropboxError("Hitlist isn't allowed to add to Dropbox yet. Tick files.content.write in the Dropbox app "
+                                   "and run: python -m hitlist dropbox-setup --relink") from e
+            raise
+
+    def upload_new(self, path: str, data: bytes) -> dict:
+        """Add a new file. If one with that name is already there, Dropbox adds " (1)" instead of replacing it."""
+        headers = {"Authorization": f"Bearer {self._token()}", "Content-Type": "application/octet-stream",
+                   "Dropbox-API-Arg": json.dumps({"path": path, "mode": "add", "autorename": True, "mute": False},
+                                                 ensure_ascii=True)}
+        if self.path_root:
+            headers["Dropbox-API-Path-Root"] = json.dumps(self.path_root)
+        r = self.s.post(CONTENT + "/files/upload", headers=headers, data=data, timeout=300)
+        if r.status_code != 200:
+            if "missing_scope" in r.text:
+                raise DropboxError("Hitlist isn't allowed to add to Dropbox yet. Tick files.content.write in the Dropbox app "
+                                   "and run: python -m hitlist dropbox-setup --relink")
+            raise DropboxError(f"Dropbox upload failed ({r.status_code}): {r.text[:300]}")
+        return r.json()
 
     def folders(self, path: str) -> list[dict]:
         return sorted((e for e in self.list_folder(path) if e.get(".tag") == "folder"),

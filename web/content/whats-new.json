@@ -2,6 +2,12 @@
  {
   "date": "2026-12-17",
   "audience": "all",
+  "title": "Make the punch list report from Hitlist",
+  "text": "The Deficiencies tab has a Make the punch list report button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
+ },
+ {
+  "date": "2026-12-17",
+  "audience": "all",
   "title": "Photos on the punch list",
   "text": "Punch items on the Deficiencies tab now show the photos from the latest deficiency report saved in the project's Dropbox Deficiency Reports folder. Tap one to see it full size; customers see them too."
  },

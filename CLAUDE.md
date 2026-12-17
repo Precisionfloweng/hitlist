@@ -20,7 +20,8 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
 - Refresh is manual (button); weekly summary email shows days since last sync.
 
 ## Project documents (Dropbox)
-- Read-only Dropbox app ("Full Dropbox", files.metadata.read + files.content.read); key/secret/refresh token only in
+- Dropbox app ("Full Dropbox", files.metadata.read + files.content.read + files.content.write: Hitlist only ADDS a Deficiency
+  Reports folder and new report PDFs, never edits/moves/deletes; `Dropbox.create_folder`, `upload_new` mode add); key/secret/refresh token only in
   the server's .env (`hitlist dropbox-setup`). The team's shared folders are read from the team root (path root).
 - Folder names match loosely (`folder_key`: case, &/and, plurals, leading numbers). `hitlist/documents.py`: project folder = folder starting with the job number in a technician folder (or directly
   under the technicians folder), the name must clearly pick one when a number is shared (the folder in the project tech's own folder wins; else it asks for Set folder), folders
@@ -102,6 +103,16 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   `lib/punch.ts` load/add, POST /api/punch. No emails: `PunchNotice` on Overview and Deficiencies shows the other side's
   updates from the last 7 days ("Name with Company"; Users column company, set on Admin → Users for customers).
   Monday email "Ready for retest" = open items (per the local results file) whose latest response is fixed (`summary.retest_counts`).
+
+## Punch list report (BuildingStart PDF → Dropbox)
+- Queue kind "report" (Deficiencies tab button `ReportButton.tsx`, staff only; POST/GET /api/report → `data.requestReport`/`reportJob`).
+  Worker `runner.process_report_job`: sync first (`_refresh`), expected = Open/Recheck item numbers (`punchreport.active_ids`); none →
+  done without a report. `buildingstart.download_deficiency_report` (`_open_project`, then `_report_center_download`: REPORTS →
+  click "Project Deficiency Report" → the Download next to "Deficiency Report" (not Summary) → wait for a new "Deficiency Report" row with
+  a "Mon D HH:MM" date in the reports list (reload every 45 s, 10 min max) → click it, download; screenshot + HTML to
+  logs/buildingstart_debug on failure). `check_report`: the PDF's Issue IDs must equal expected, else ReportError, nothing saved.
+  `save_report`: Deficiency Reports folder (created if missing) + "<name> TAB Deficiency Report MM-DD-YY.pdf" (`report_name`), then
+  `_save_photos` and `_save_punch_list`. The Monday/Daily automatic emails (later) reuse this job.
 
 ## Punch item photos
 - Worker `hitlist/photos.py`: during each docs job (`runner._save_photos`, never fails the job) the newest PDF in Deficiency Reports

@@ -84,43 +84,7 @@ def download_project_xlsx(project_number: str, output_dir: Path, username: str, 
         try:
             page = context.new_page()
 
-            # 1. Log in, or reuse the saved session
-            page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=30000)
-            time.sleep(1)
-            if "login" in page.url.lower():
-                status("Logging in")
-                page.fill(SEL_USERNAME, username)
-                page.fill(SEL_PASSWORD, password)
-                page.click(SEL_LOGIN_BTN)
-                page.wait_for_url(lambda url: "login" not in url.lower(), timeout=30000)
-
-            # 2-3. Project list, filtered by project number
-            status("Finding the project")
-            page.goto(HOME_URL, wait_until="domcontentloaded", timeout=30000)
-            time.sleep(5)   # Kendo grid render
-            box = page.locator(SEL_PROJ_FILTER)
-            box.wait_for(timeout=20000)
-            time.sleep(1)
-            box.fill(project_number)
-            time.sleep(3)   # grid filter
-
-            # 4. Open the project (Project Name cell of the matching row)
-            page.keyboard.press("Escape")
-            time.sleep(1)
-            rows = page.locator(f"tr:has-text('{project_number}')")
-            if rows.count() == 0:
-                raise RuntimeError(f"Project {project_number} was not found in BuildingStart")
-            # Two sites under one contract can share a number: open the one whose name matches.
-            if rows.count() > 1:
-                names = [rows.nth(i).locator("td").nth(5).inner_text() for i in range(rows.count())]
-                row = rows.nth(pick_project_row(names, project_number, project_name))
-            else:
-                row = rows.nth(0)
-            cell = row.locator("td").nth(5)
-            cell.wait_for(timeout=15000)
-            cell.click()
-            page.wait_for_load_state("domcontentloaded", timeout=30000)
-            time.sleep(6)
+            _open_project(page, project_number, project_name, username, password, status)
 
             # 5-6. Excel Export Tool dialog; find the Export button in the page or its frames
             status("Opening export tool")
@@ -154,3 +118,187 @@ def download_project_xlsx(project_number: str, output_dir: Path, username: str, 
             return out_path
         finally:
             context.close()
+
+
+def _open_project(page, project_number: str, project_name: str, username: str, password: str,
+                  status: Callable[[str], None]) -> None:
+    """Log in (or reuse the saved session), find the project by number and open its page."""
+    # 1. Log in, or reuse the saved session
+    page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=30000)
+    time.sleep(1)
+    if "login" in page.url.lower():
+        status("Logging in")
+        page.fill(SEL_USERNAME, username)
+        page.fill(SEL_PASSWORD, password)
+        page.click(SEL_LOGIN_BTN)
+        page.wait_for_url(lambda url: "login" not in url.lower(), timeout=30000)
+
+    # 2-3. Project list, filtered by project number
+    status("Finding the project")
+    page.goto(HOME_URL, wait_until="domcontentloaded", timeout=30000)
+    time.sleep(5)   # Kendo grid render
+    box = page.locator(SEL_PROJ_FILTER)
+    box.wait_for(timeout=20000)
+    time.sleep(1)
+    box.fill(project_number)
+    time.sleep(3)   # grid filter
+
+    # 4. Open the project (Project Name cell of the matching row)
+    page.keyboard.press("Escape")
+    time.sleep(1)
+    rows = page.locator(f"tr:has-text('{project_number}')")
+    if rows.count() == 0:
+        raise RuntimeError(f"Project {project_number} was not found in BuildingStart")
+    # Two sites under one contract can share a number: open the one whose name matches.
+    if rows.count() > 1:
+        names = [rows.nth(i).locator("td").nth(5).inner_text() for i in range(rows.count())]
+        row = rows.nth(pick_project_row(names, project_number, project_name))
+    else:
+        row = rows.nth(0)
+    cell = row.locator("td").nth(5)
+    cell.wait_for(timeout=15000)
+    cell.click()
+    page.wait_for_load_state("domcontentloaded", timeout=30000)
+    time.sleep(6)
+
+
+# ---- deficiency report (PDF) ----------------------------------------------------------------
+# Report Center: REPORTS (top menu) → expand "Project Deficiency Report" → "Download" next to "Deficiency Report".
+# BuildingStart then adds a new "Deficiency Report" link (with its date and time) to the reports list on the right;
+# clicking that link downloads the PDF. The report uses the filter saved in BuildingStart (Open + Recheck).
+
+_REPORT_ROWS_JS = r"""
+() => {
+  const when = /\b[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2}\b/;
+  const out = [];
+  for (const el of document.querySelectorAll('a, span, div, td, li')) {
+    if (el.children.length > 1) continue;
+    if ((el.textContent || '').trim() !== 'Deficiency Report') continue;
+    let row = el.parentElement, hops = 0;
+    while (row && hops < 5 && !when.test(row.innerText || '')) { row = row.parentElement; hops++; }
+    if (!row || !when.test(row.innerText || '') || (row.innerText || '').length > 200) continue;
+    out.push((row.innerText || '').replace(/\s+/g, ' ').trim());
+  }
+  return out;
+}
+"""
+
+_MARK_NEW_JS = r"""
+(wanted) => {
+  const when = /\b[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2}\b/;
+  for (const el of document.querySelectorAll('a, span, div, td, li')) {
+    if (el.children.length > 1) continue;
+    if ((el.textContent || '').trim() !== 'Deficiency Report') continue;
+    let row = el.parentElement, hops = 0;
+    while (row && hops < 5 && !when.test(row.innerText || '')) { row = row.parentElement; hops++; }
+    if (row && (row.innerText || '').replace(/\s+/g, ' ').trim() === wanted) { el.setAttribute('data-hitlist-new', '1'); return true; }
+  }
+  return false;
+}
+"""
+
+_CLICK_DOWNLOAD_JS = r"""
+() => {
+  // the "Download" next to "Deficiency Report" (not "Project Deficiency Summary Report")
+  for (const el of document.querySelectorAll('a, span, button, input')) {
+    const label = ((el.textContent || el.value || '') + '').trim();
+    if (label !== 'Download') continue;
+    const line = (el.parentElement?.innerText || '').replace(/\s+/g, ' ').trim();
+    if (/^Deficiency Report\b/.test(line) && !/Summary/i.test(line)) { el.click(); return line; }
+  }
+  return '';
+}
+"""
+
+
+def download_deficiency_report(project_number: str, output_dir: Path, username: str, password: str,
+                               session_dir: Path = Path("browser_session"), headless: bool = True,
+                               status: Callable[[str], None] = lambda m: print(f"[BuildingStart] {m}"),
+                               project_name: str = "", debug_dir: Path | None = None,
+                               wait_minutes: int = 10) -> Path:
+    """Have BuildingStart build the project's Deficiency Report and download the PDF. On failure a screenshot and
+    the page's HTML go to debug_dir (on the server only) so the step can be fixed."""
+    if not username or not password:
+        raise RuntimeError("BUILDINGSTART_USERNAME / BUILDINGSTART_PASSWORD are not set in .env")
+    from playwright.sync_api import sync_playwright
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    session_dir.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        status("Opening BuildingStart")
+        context = p.chromium.launch_persistent_context(
+            str(session_dir), headless=headless, accept_downloads=True,
+            viewport={"width": 1400, "height": 900}, args=["--disable-popup-blocking"])
+        page = context.new_page()
+        try:
+            _open_project(page, project_number, project_name, username, password, status)
+
+            out_path = _report_center_download(page, context, output_dir / f"{project_number}_Deficiency_Report.pdf",
+                                               status, wait_minutes)
+            status("Report downloaded")
+            return out_path
+        except Exception:
+            if debug_dir:
+                try:
+                    debug_dir.mkdir(parents=True, exist_ok=True)
+                    stamp = time.strftime("%Y%m%d-%H%M%S")
+                    page.screenshot(path=str(debug_dir / f"report-{stamp}.png"), full_page=True)
+                    (debug_dir / f"report-{stamp}.html").write_text(page.content(), encoding="utf-8")
+                except Exception:  # noqa: BLE001
+                    pass
+            raise
+        finally:
+            context.close()
+
+def _report_center_download(page, context, out_path: Path, status: Callable[[str], None], wait_minutes: int = 10,
+                            open_reports: bool = True) -> Path:
+    """From the project's page: Report Center → Project Deficiency Report → Download, wait for the new report in
+    the list, download it to out_path."""
+    if open_reports:
+        status("Opening the Report Center")
+        page.locator("a", has_text=re.compile(r"^\s*REPORTS\s*$", re.I)).first.click()
+        page.wait_for_load_state("domcontentloaded", timeout=30000)
+    page.get_by_text("Project Deficiency Report", exact=True).first.wait_for(timeout=30000)
+    time.sleep(3)
+    before = set(page.evaluate(_REPORT_ROWS_JS))
+
+    status("Building the deficiency report")
+    page.get_by_text("Project Deficiency Report", exact=True).first.click()
+    time.sleep(2)
+    if not page.evaluate(_CLICK_DOWNLOAD_JS):
+        raise RuntimeError("Couldn't find the Download link next to Deficiency Report in the Report Center")
+
+    status("Waiting for BuildingStart to finish the report")
+    new_row = ""
+    deadline = time.time() + wait_minutes * 60
+    reloaded = time.time()
+    while time.time() < deadline and not new_row:
+        time.sleep(3)
+        rows = [r for r in page.evaluate(_REPORT_ROWS_JS) if r not in before]
+        if rows:
+            new_row = rows[0]
+            break
+        if time.time() - reloaded > 45:          # the list may only update on a reload
+            page.reload(wait_until="domcontentloaded")
+            time.sleep(4)
+            reloaded = time.time()
+    if not new_row:
+        raise RuntimeError(f"BuildingStart didn't list a new Deficiency Report within {wait_minutes} minutes")
+
+    status("Downloading the report")
+    if not page.evaluate(_MARK_NEW_JS, new_row):
+        raise RuntimeError("Found the new report in the list but couldn't click it")
+    target = page.locator("[data-hitlist-new='1']").first
+    try:
+        with page.expect_download(timeout=120000) as dl:
+            target.click()
+        dl.value.save_as(str(out_path))
+    except Exception:  # noqa: BLE001 - some browsers open the PDF in a tab instead of downloading it
+        pdf_pages = [pg for pg in context.pages if pg is not page and ".pdf" in pg.url.lower()]
+        if not pdf_pages:
+            raise
+        out_path.write_bytes(context.request.get(pdf_pages[-1].url).body())
+    if out_path.read_bytes()[:4] != b"%PDF":
+        raise RuntimeError("The downloaded report isn't a PDF")
+    return out_path
