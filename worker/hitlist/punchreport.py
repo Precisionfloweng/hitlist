@@ -18,7 +18,7 @@ class ReportError(RuntimeError):
 
 
 def report_name(project_name: str, day: date) -> str:
-    """'QTS DFW2 DC1 TAB Deficiency Report 12-17-26.pdf': characters Windows/Dropbox don't allow are left out."""
+    """'Sample Building TAB Deficiency Report 12-17-26.pdf': characters Windows/Dropbox don't allow are left out."""
     clean = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", project_name or "").strip()
     clean = re.sub(r"\s+", " ", clean).rstrip(". ")
     return f"{clean + ' ' if clean else ''}TAB Deficiency Report {day:%m-%d-%y}.pdf"
