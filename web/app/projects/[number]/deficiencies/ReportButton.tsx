@@ -17,7 +17,7 @@ export default function ReportButton({ project, initial }: { project: string; in
     return () => clearInterval(t);
   }, [active, project]);
   async function start() {
-    if (!confirm("Make a new punch list report?\n\nThe server syncs this project, has BuildingStart build the Deficiency Report (Open and Recheck items), checks it, and saves it to the project's Dropbox Deficiency Reports folder. It takes a few minutes.")) return;
+    if (!confirm("Build a new punch list report?\n\nThe server syncs this project, has BuildingStart build the Deficiency Report (Open and Recheck items), checks it, and saves it to the project's Dropbox Deficiency Reports folder. It takes a few minutes.")) return;
     setErr("");
     const r = await fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project }) });
     const data = await r.json().catch(() => ({}));
@@ -28,7 +28,7 @@ export default function ReportButton({ project, initial }: { project: string; in
   return (
     <div className="card report-card">
       <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <button className="primary" disabled={active} onClick={start}>📄 {active ? "Making the report…" : "Make the punch list report"}</button>
+        <button className="primary" disabled={active} onClick={start}>📄 {active ? "Building the report…" : "Build the punch list report"}</button>
         {active && <span className="muted">{job!.status === "queued" ? (job!.ahead > 0 ? `Waiting (${job!.ahead} ahead)…` : "Waiting to start…") : job!.step || "Working…"}</span>}
         {job?.status === "done" && <span className="pill ok">{job.step} · {when}</span>}
         {job?.status === "failed" && <span className="error">Report not saved ({when}): {job.step}</span>}

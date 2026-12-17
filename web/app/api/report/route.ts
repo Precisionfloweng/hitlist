@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { canEdit, canSee, currentUser } from "@/lib/auth";
 import { reportJob, requestReport } from "@/lib/data";
 
-/** The "Make the punch list report" button on the Deficiencies tab (staff only). */
+/** The "Build the punch list report" button on the Deficiencies tab (staff only). */
 export async function GET(req: Request) {
   const user = await currentUser();
   const project = new URL(req.url).searchParams.get("project") || "";
