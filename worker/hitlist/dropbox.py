@@ -159,7 +159,12 @@ class Dropbox:
                                                  ensure_ascii=True)}
         if self.path_root:
             headers["Dropbox-API-Path-Root"] = json.dumps(self.path_root)
-        r = _with_retries(lambda: self.s.post(CONTENT + "/files/upload", headers=headers, data=data, timeout=300))
+        try:
+            r = _with_retries(lambda: self.s.post(CONTENT + "/files/upload", headers=headers, data=data, timeout=300))
+        except requests.ConnectionError as e:
+            raise DropboxError("Dropbox cut off the upload every time. If `python -m hitlist dropbox-setup --relink` "
+                               "hasn't been run since files.content.write was ticked, run it; otherwise something on "
+                               "the server's network is blocking uploads to Dropbox.") from e
         if r.status_code != 200:
             if "missing_scope" in r.text:
                 raise DropboxError("Hitlist isn't allowed to add to Dropbox yet. Tick files.content.write in the Dropbox app "

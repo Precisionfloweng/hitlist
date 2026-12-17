@@ -57,6 +57,7 @@ def save_report(dbx, folder: dict, pdf: Path, name: str) -> dict:
     """Add the PDF to the project's Deficiency Reports folder, making that folder if the project has none."""
     from .documents import PUNCH_FOLDER, match_folder
     sub = match_folder(dbx.folders(folder["path_lower"]), PUNCH_FOLDER)
-    if sub is None:
-        sub = dbx.create_folder(f"{folder['path_display'].rstrip('/')}/{PUNCH_FOLDER}")
+    # Always "make" the folder: if it's there Dropbox just says so, and if Hitlist isn't allowed to add to Dropbox
+    # this gives a clear "not allowed" (an upload without permission only shows up as a dropped connection).
+    sub = dbx.create_folder(sub["path_display"] if sub else f"{folder['path_display'].rstrip('/')}/{PUNCH_FOLDER}")
     return dbx.upload_new(f"{sub['path_display'].rstrip('/')}/{name}", pdf.read_bytes())
