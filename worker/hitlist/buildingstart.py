@@ -183,17 +183,19 @@ _REPORT_ROWS_JS = r"""
 }
 """
 
-_NEW_REPORT_URL_JS = r"""
-(wanted) => {
-  // the link of the "Deficiency Report" row whose text matches (e.g. "Deficiency Report Dec 17 12:42")
+_REPORT_LINKS_JS = r"""
+() => {
+  // every "Deficiency Report" LINK in the reports list, with its row's text ("Deficiency Report Dec 17 12:42").
+  // While BuildingStart is still making a report its row shows the name without a link.
   const when = /\b[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2}\b/;
-  for (const el of document.querySelectorAll('a')) {
+  const out = [];
+  for (const el of document.querySelectorAll('a[href]')) {
     if ((el.textContent || '').trim() !== 'Deficiency Report') continue;
     let row = el.parentElement, hops = 0;
     while (row && hops < 5 && !when.test(row.innerText || '')) { row = row.parentElement; hops++; }
-    if (row && (row.innerText || '').replace(/\s+/g, ' ').trim() === wanted) return el.href || '';
+    if (row) out.push({ row: (row.innerText || '').replace(/\s+/g, ' ').trim(), href: el.href });
   }
-  return '';
+  return out;
 }
 """
 
@@ -275,6 +277,7 @@ def _report_center_download(page, context, out_path: Path, status: Callable[[str
     page.get_by_text("Project Deficiency Report", exact=True).first.wait_for(timeout=30000)
     time.sleep(3)
     before = set(page.evaluate(_REPORT_ROWS_JS))
+    before_links = {l["href"] for l in page.evaluate(_REPORT_LINKS_JS)}
 
     status("Building the deficiency report")
     page.get_by_text("Project Deficiency Report", exact=True).first.click()
@@ -288,26 +291,25 @@ def _report_center_download(page, context, out_path: Path, status: Callable[[str
         raise RuntimeError("Couldn't find the Download link next to Deficiency Report in the Report Center")
 
     status("Waiting for BuildingStart to finish the report")
-    new_row = ""
+    url, seen_new = "", False
     deadline = time.time() + wait_minutes * 60
     reloaded = time.time()
-    while time.time() < deadline and not new_row:
+    while time.time() < deadline:
         time.sleep(3)
-        rows = [r for r in page.evaluate(_REPORT_ROWS_JS) if r not in before]
-        if rows:
-            new_row = rows[0]
+        fresh = [l for l in page.evaluate(_REPORT_LINKS_JS) if l["href"] not in before_links and l["row"] not in before]
+        if fresh:
+            url = fresh[0]["href"]
             break
+        seen_new = seen_new or any(r not in before for r in page.evaluate(_REPORT_ROWS_JS))
         if time.time() - reloaded > 45:          # the list may only update on a reload
             page.reload(wait_until="domcontentloaded")
             time.sleep(4)
             reloaded = time.time()
-    if not new_row:
-        raise RuntimeError(f"BuildingStart didn't list a new Deficiency Report within {wait_minutes} minutes")
+    if not url:
+        what = "listed the new report but its link never appeared" if seen_new else "didn't list a new Deficiency Report"
+        raise RuntimeError(f"BuildingStart {what} within {wait_minutes} minutes")
 
     status("Downloading the report")
-    url = page.evaluate(_NEW_REPORT_URL_JS, new_row)
-    if not url:
-        raise RuntimeError("Found the new report in the list but not its download link")
     # The link opens in a new tab. First fetch it directly with the same sign-in (BuildingStart may still be finishing
     # the file, so try for a while); if that doesn't give a PDF, click the real link and take the download or the tab.
     body, note, last_bad = b"", "", b""
