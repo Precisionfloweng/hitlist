@@ -9,6 +9,8 @@ import { loadResults } from "@/lib/results";
 import { loadSettings } from "@/lib/settings";
 import { senderStatus } from "@/lib/punchEmail";
 import PunchEmailsCard from "./PunchEmailsCard";
+import PunchLogCard from "./PunchLogCard";
+import { punchLog } from "@/lib/punchSend";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,7 @@ export default async function ContactsPage({ params }: { params: Promise<{ numbe
   const [data, results, contacts] = await Promise.all([getProject(number), loadResults(number), loadContacts(number)]);
   if (!data || !canSee(user, data.project.id)) notFound();
   const p = data.project;
-  const [sender, settings] = await Promise.all([senderStatus(p.tech), loadSettings()]);
+  const [sender, settings, log] = await Promise.all([senderStatus(p.tech), loadSettings(), punchLog(p.id)]);
   return (
     <>
       <Header user={user} />
@@ -29,6 +31,7 @@ export default async function ContactsPage({ params }: { params: Promise<{ numbe
           missingRequired={results?.summary.missing_required} notes={results?.notes?.length} />
         <PunchEmailsCard project={p.id} mode={p.punchEmails} sender={sender} live={settings.punch_emails_live === "on"}
           canEdit={canEdit(user)} isMe={sender.user?.email === user.email.toLowerCase()} recipients={contacts.filter((c) => c.onList && c.email).length} />
+        <PunchLogCard project={p.id} canEdit={canEdit(user)} rows={log.slice(0, 30).map(({ row: _r, ...e }) => e)} />
         <ContactsList project={p.id} subject={`${p.name} - TAB Deficiency List`} initial={contacts} canEdit={canEdit(user)} />
       </main>
     </>

@@ -22,6 +22,8 @@ export const SCHEMA = {
   // last_seen: date (Central) the person last opened the app, updated at most once a day.
   Users: ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],
   // customers' punch list responses and everyone's notes on punch items; one row per change (same columns as the worker)
+  // punch list emails sent by Hitlist (same columns as the worker); status sent | failed | would_send | flag
+  PunchEmails: ["project_number", "id", "kind", "status", "sent_at", "sender", "to", "cc", "item_ids", "new_ids", "items", "report_id", "report_name", "message", "views", "viewed_by", "last_viewed"],
   PunchActivity: ["project_number", "item_key", "kind", "value", "by_email", "by_name", "by_company", "by_role", "at"],
   Rules: ["type_key", "type_name", "export_sheet", "sheet_confirmed", "parent_types",
     "order", "field", "columns", "status", "when",

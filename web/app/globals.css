@@ -782,3 +782,4 @@ button.linkish.pr-add { font-size: 12px; font-weight: 600; color: #1f5fa8; }
 .report-card { margin-top: 16px; padding: 12px 14px; }
 .pdf-card { margin-top: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .punch-emails { margin: 12px 0; padding: 12px 14px; }
+.punch-log { margin: 12px 0; padding: 12px 14px; }

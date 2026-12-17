@@ -2,6 +2,12 @@
  {
   "date": "2026-12-17",
   "audience": "all",
+  "title": "Automatic punch list emails (switched off to start)",
+  "text": "Hitlist can email the punch list to each project's contacts from the tech's Outlook, Mondays at 7 AM when there are new items, with follow-ups. The Contacts tab shows the log, who viewed it, and Send me a preview. Nothing goes to customers until an admin switches it on."
+ },
+ {
+  "date": "2026-12-17",
+  "audience": "all",
   "title": "Connect your Outlook for punch list emails",
   "text": "New My account page (top menu): connect your work Outlook once so the punch list emails for your projects go to customers from you. Each project's Contacts tab shows the Punch emails setting (Weekly, Daily, Follow-ups only or Off)."
  },

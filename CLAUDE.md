@@ -140,12 +140,22 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   Outlook button must live on a page they can open (their account page / project Contacts tab), and /api/outlook/callback must
   send them back there, not to /admin/settings.
 
-## Automatic punch emails (Part B built; Part C = sending)
+## Automatic punch emails
 - Each project's tech sends from their own Outlook: My account page (/account, `MyOutlook.tsx`, staff) → /api/outlook/start?next=/account
   (cookie outlook_next; callback returns there). `lib/punchEmail.ts`: `senderFor(tech)` (Users by full/first name or email, staff,
   active), `senderStatus`, `setPunchMode`. Projects column punch_emails (blank = weekly | daily | followups | off), Contacts tab
   `PunchEmailsCard.tsx`, POST /api/punch-emails. Settings punch_emails_live = "on" is the company-wide master switch (off to start).
   Recipients = Contacts marked on list, each To or Cc.
+- Worker `hitlist/punchmail.py` (`decide`: new items since the last sent email's item_ids → "new" (weekly/daily); Mondays, nothing
+  new, ≥14 days, no customer PunchActivity in 7 days, something open not marked fixed, <4 follow-ups in a row → "followup";
+  4 → flag; one per day). `runner.punch_tick` (every queue check): weekdays ≥5 AM once a day queue kind "punch" for synced active
+  projects whose mode runs today (state results/punch_state.json); ≥7 AM `send_pending`. `process_punch_job`: sync, decide; switch
+  off → PunchEmails row would_send; on → `_build_report` (shared with the button) → results/punch_pending/<key>.json → at/after 7 AM
+  POST /api/worker/punch-email/{key}. Sheet tab PunchEmails (status sent | failed | would_send | flag; views, viewed_by).
+- Web `lib/punchSend.ts`: `sendPunchEmail` (sender = tech's Outlook, To/Cc from Contacts, PDF from `reportPdf` attached if ≤3 MB
+  (Mail.Send only allows small attachments), `buildEmail`, logs every send), `linkToken`/`readToken` (HMAC of key+log id),
+  `recordView`. Public /p/[token] (60 days; "Who's viewing?" names of that email's contacts, remembered in a cookie; /pdf, /view),
+  Contacts tab `PunchLogCard` (+ POST /api/punch-preview to yourself), Admin → Settings `PunchSwitch`. Monday email: `summary.punch_notes`.
 
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank

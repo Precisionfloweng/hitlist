@@ -719,3 +719,96 @@ def test_dropbox_retries_when_the_connection_drops(monkeypatch):
             raise requests.ConnectionError("An existing connection was forcibly closed by the remote host")
         return "ok"
     assert d._with_retries(flaky) == "ok" and len(calls) == 3
+
+
+def test_punch_email_decisions():
+    from datetime import date
+    from hitlist.punchmail import decide, runs_today
+    mon, tue = date(2026, 12, 21), date(2026, 12, 22)
+    assert runs_today("weekly", mon) and not runs_today("weekly", tue) and runs_today("daily", tue)
+    assert not runs_today("off", mon) and not runs_today("daily", date(2026, 12, 26))   # Saturday
+    sent = lambda d, ids, kind="new": {"status": "sent", "kind": kind, "sent_at": f"{d}T13:00:00+00:00", "item_ids": ids}
+    # first email: everything open is new
+    d = decide("weekly", mon, {"1", "3"}, set(), [], False)
+    assert d.kind == "new" and d.new_ids == {"1", "3"}
+    # a new item since the last email
+    d = decide("weekly", mon, {"1", "3", "7"}, set(), [sent("2026-12-14", "1,3")], False)
+    assert d.kind == "new" and d.new_ids == {"7"}
+    # nothing new, only 7 days: nothing
+    assert decide("weekly", mon, {"1", "3"}, set(), [sent("2026-12-14", "1,3")], False).kind is None
+    # nothing new, 14+ days: follow-up, unless the customer answered lately or everything open is marked Fixed
+    old = [sent("2026-12-07", "1,3")]
+    assert decide("weekly", mon, {"1", "3"}, set(), old, False).kind == "followup"
+    assert decide("weekly", mon, {"1", "3"}, set(), old, True).kind is None
+    assert decide("weekly", mon, {"1", "3"}, {"1", "3"}, old, False).kind is None
+    # follow-ups only on Mondays; never twice in one day; four in a row is the limit
+    assert decide("daily", tue, {"1", "3"}, set(), old, False).kind is None
+    assert decide("weekly", mon, {"1", "3", "9"}, set(), [sent("2026-12-21", "1,3")], False).kind is None
+    four = [sent("2026-10-01", "1,3")] + [sent(f"2026-1{m}-0{k}", "1,3", "followup") for m, k in ((0, 8), (1, 2), (1, 6), (2, 1))]
+    d = decide("weekly", mon, {"1", "3"}, set(), four, False)
+    assert d.kind is None and d.flag == "followups_used_up"
+    # follow-ups only: no new-item emails
+    assert decide("followups", mon, {"1", "3", "7"}, set(), old, False).kind == "followup"
+    assert decide("off", mon, {"1"}, set(), [], False).kind is None
+
+
+def test_punch_job_only_notes_what_would_go_while_switched_off(tmp_path, sample_export):
+    from datetime import datetime, timezone
+    from hitlist.runner import process_punch_job
+    store, s = make_store(), _report_settings(tmp_path)
+    store.request_refresh("99-001", "server", kind="punch")
+    job = store.next_job()
+    monday = datetime(2026, 12, 21, 5, 10, tzinfo=timezone.utc)
+    process_punch_job(store, s, job, lambda n: sample_export, now=monday,
+                      report_fn=lambda *a: (_ for _ in ()).throw(AssertionError("no report while off")))
+    rows = store.rows("PunchEmails")
+    assert len(rows) == 1 and rows[0]["status"] == "would_send" and rows[0]["kind"] == "new"
+    assert rows[0]["item_ids"] == "1,3" and rows[0]["new_ids"] == "1,3"
+
+
+def test_punch_job_builds_the_report_and_sends_after_7(tmp_path, sample_export):
+    from datetime import datetime, timezone
+    from hitlist.runner import process_punch_job
+    store, s = make_store(), _report_settings(tmp_path)
+    store.append("Settings", [{"setting": "punch_emails_live", "value": "on"}])
+    store.update_project("99-001", dropbox_id="id:job")
+    store.request_refresh("99-001", "server", kind="punch")
+    job = store.next_job()
+
+    def report_fn(number, name, step, out_dir):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _report_pdf(out_dir / "r.pdf", [[("0001", 0), ("0003", 0)]])
+        return out_dir / "r.pdf"
+    sent = []
+    late = datetime(2026, 12, 21, 7, 30).astimezone()
+    process_punch_job(store, s, job, lambda n: sample_export, report_fn=report_fn, dbx=_FakeDbx(), now=late,
+                      send=lambda p: sent.append(p) or "sent")
+    assert len(sent) == 1 and sent[0]["kind"] == "new" and sent[0]["item_ids"] == "1,3"
+    done = next(j for j in store.rows("Queue") if j.get("kind") == "punch")
+    assert done["status"] == "done" and "sent" in done["message"]
+    assert not list((s.results_dir / "punch_pending").glob("*.json"))
+
+
+def test_punch_tick_queues_mondays_once(tmp_path):
+    from datetime import datetime
+    from hitlist.runner import punch_tick
+    store, s = make_store(), settings(tmp_path)
+    store.update_project("99-001", last_sync="2026-12-18T10:00:00+00:00")
+    early = datetime(2026, 12, 21, 4, 59).astimezone()
+    assert punch_tick(store, s, early) == 0
+    five = datetime(2026, 12, 21, 5, 1).astimezone()
+    assert punch_tick(store, s, five) == 1 and punch_tick(store, s, five) == 0     # once a day
+    assert punch_tick(store, s, datetime(2026, 12, 22, 5, 1).astimezone()) == 0  # weekly: not on Tuesday
+
+
+def test_monday_email_lists_punch_emails(tmp_path):
+    store, s, mail = make_store(), settings(tmp_path), Mailer("app@example.com", "")
+    now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+    store.update_project("99-001", last_sync=(now - timedelta(days=1)).isoformat())
+    store.append("PunchEmails", [
+        {"project_number": "99-001", "id": "1", "kind": "new", "status": "would_send", "sent_at": "2026-12-21T11:10:00+00:00",
+         "items": "2", "new_ids": "1,3"},
+        {"project_number": "99-001", "id": "0", "kind": "new", "status": "sent", "sent_at": "2026-12-01T13:00:00+00:00", "views": "0"}])
+    send_weekly_summary(store, s, mail, now=now, dry_run=True, whats_new=[])
+    text = next(m for m in mail.sent if m["To"] == "tech@example.com").get_body(("plain",)).get_content()
+    assert "Punch emails" in text and "Would have sent a punch list, 2 items (2 new)" in text

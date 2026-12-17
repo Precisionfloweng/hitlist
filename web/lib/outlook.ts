@@ -111,14 +111,18 @@ async function accessToken(email: string): Promise<{ token: string; conn: Connec
 }
 
 export type Attachment = { name: string; contentType: string; base64: string };
+/** Outlook takes attachments in the send request up to about 3 MB (bigger ones would need mailbox access). */
+export const MAX_ATTACH_BYTES = 3_000_000;
 /** Send as `fromEmail` (their own mailbox; a copy lands in their Sent Items). Throws with Microsoft's reason. */
-export async function sendAs(fromEmail: string, to: string[], subject: string, html: string, attachments: Attachment[] = []) {
+export async function sendAs(fromEmail: string, to: string[], subject: string, html: string, attachments: Attachment[] = [],
+  cc: string[] = []) {
   const { token } = await accessToken(fromEmail);
   const r = await fetch("https://graph.microsoft.com/v1.0/me/sendMail", {
     method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ saveToSentItems: true, message: {
       subject, body: { contentType: "HTML", content: html },
       toRecipients: to.map((address) => ({ emailAddress: { address } })),
+      ccRecipients: cc.map((address) => ({ emailAddress: { address } })),
       attachments: attachments.map((a) => ({ "@odata.type": "#microsoft.graph.fileAttachment", name: a.name, contentType: a.contentType, contentBytes: a.base64 })),
     } }),
   });
