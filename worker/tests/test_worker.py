@@ -616,6 +616,13 @@ def test_update_photos_sends_only_new_photos_once(tmp_path):
     assert msg.startswith("1 photo") and len(sent) == 1 and list(manifests[0]["items"]) == ["26"]
     assert update_photos(Dbx(), {"path_lower": "/p"}, local, lambda i, b: sent.append(i), manifests.append) == "unchanged"
     assert len(sent) == 1
+    # the PDF copy for the website: sent once, also for a report whose photos were sent before
+    pdfs = []
+    msg = update_photos(Dbx(), {"path_lower": "/p"}, local, lambda i, b: sent.append(i), manifests.append,
+                        lambda b, meta: pdfs.append(meta["name"]))
+    assert msg.startswith("sent the PDF") and pdfs == ["Job TAB Deficiency Report 12-14-26.pdf"] and len(sent) == 1
+    assert update_photos(Dbx(), {"path_lower": "/p"}, local, lambda i, b: sent.append(i), manifests.append,
+                         lambda b, meta: pdfs.append(meta["name"])) == "unchanged"
 
 
 class _FakeDbx:

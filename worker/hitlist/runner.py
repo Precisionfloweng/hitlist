@@ -278,10 +278,19 @@ def _save_photos(settings: Settings, number: str, dbx, folder: dict, step=None) 
     def send_manifest(m: dict) -> None:
         r = requests.post(f"{url}/api/worker/photos/{number}", json=m, timeout=60, headers=headers)
         r.raise_for_status()
+
+    def send_pdf(pdf: bytes, meta: dict) -> None:
+        size = 3_500_000                         # under Vercel's 4.5 MB request limit
+        pieces = [pdf[i:i + size] for i in range(0, len(pdf), size)] or [b""]
+        for n, piece in enumerate(pieces, start=1):
+            r = requests.post(f"{url}/api/worker/report-pdf/{number}", params={**meta, "part": n, "parts": len(pieces)},
+                              data=piece, timeout=180, headers={**headers, "content-type": "application/pdf"})
+            r.raise_for_status()
     try:
         if step:
             step("Checking the deficiency report for photos")
-        msg = update_photos(dbx, folder, settings.results_dir / "photos" / f"{number}.json", send_photo, send_manifest)
+        msg = update_photos(dbx, folder, settings.results_dir / "photos" / f"{number}.json", send_photo, send_manifest,
+                            send_pdf)
         log.info("Photos for %s: %s", number, msg)
     except Exception:  # noqa: BLE001
         log.warning("Could not send the punch list photos for %s", number, exc_info=True)

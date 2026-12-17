@@ -99,17 +99,27 @@ def newest_report(dbx, folder: dict) -> dict | None:
 
 
 def update_photos(dbx, folder: dict, local: Path, send_photo: Callable[[str, bytes], None],
-                  send_manifest: Callable[[dict], None]) -> str:
-    """Send the photos of the newest deficiency report (only when it changed). Items in that report get its photos;
-    items not in it keep the photos from earlier reports. Returns a short status."""
+                  send_manifest: Callable[[dict], None], send_pdf: Callable[[bytes, dict], None] | None = None) -> str:
+    """Send the photos of the newest deficiency report (only when it changed), and the report PDF itself (so
+    customers can download the original from the website). Items in that report get its photos; items not in it keep
+    the photos from earlier reports. Returns a short status."""
     report = newest_report(dbx, folder)
     if report is None:
         return "no report"
     previous = json.loads(local.read_text(encoding="utf-8")) if local.exists() else {}
-    if previous.get("report", {}).get("hash") == report.get("content_hash") and report.get("content_hash"):
+    same = previous.get("report", {}).get("hash") == report.get("content_hash") and bool(report.get("content_hash"))
+    if same and (send_pdf is None or previous.get("pdf_sent") == report.get("content_hash")):
         return "unchanged"
+    meta = {"name": report["name"], "date": report.get("client_modified") or report.get("server_modified") or "",
+            "hash": report.get("content_hash", "")}
     with tempfile.TemporaryDirectory() as tmp:
-        photos = extract_photos(dbx.download(report["id"], Path(tmp) / "report.pdf"))
+        pdf = dbx.download(report["id"], Path(tmp) / "report.pdf")
+        if send_pdf is not None:
+            send_pdf(pdf.read_bytes(), meta)
+        if same:                                   # photos already sent; only the PDF copy was missing
+            local.write_text(json.dumps({**previous, "pdf_sent": meta["hash"]}), encoding="utf-8")
+            return f"sent the PDF of {report['name']}"
+        photos = extract_photos(pdf)
     uploaded = set(previous.get("uploaded", []))
     items: dict[str, list[dict[str, str]]] = dict(previous.get("items", {}))
     for num, lst in photos.items():
@@ -118,10 +128,10 @@ def update_photos(dbx, folder: dict, local: Path, send_photo: Callable[[str, byt
                 send_photo(p["id"], p["jpeg"])
                 uploaded.add(p["id"])
         items[num] = [{"id": p["id"], "captured": p["captured"]} for p in lst]
-    manifest = {"report": {"name": report["name"], "date": report.get("client_modified") or report.get("server_modified") or "",
-                           "hash": report.get("content_hash", "")}, "items": items}
+    manifest = {"report": meta, "items": items}
     send_manifest(manifest)
     local.parent.mkdir(parents=True, exist_ok=True)
-    local.write_text(json.dumps({**manifest, "uploaded": sorted(uploaded)}), encoding="utf-8")
+    local.write_text(json.dumps({**manifest, "uploaded": sorted(uploaded),
+                                 **({"pdf_sent": meta["hash"]} if send_pdf is not None else {})}), encoding="utf-8")
     n = sum(len(v) for v in photos.values())
     return f"{n} photo{'s' if n != 1 else ''} from {report['name']}"

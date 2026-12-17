@@ -6,6 +6,7 @@ import DeficiencyList from "./DeficiencyList";
 import PunchNotice from "../PunchNotice";
 import { loadPunchActivity } from "@/lib/punch";
 import { loadPhotoManifest } from "@/lib/photos";
+import { latestReport } from "@/lib/reportPdf";
 import { canEdit, canSee, requireUser } from "@/lib/auth";
 import { getProject, reportJob } from "@/lib/data";
 import ReportButton from "./ReportButton";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function DeficienciesPage({ params }: { params: Promise<{ number: string }> }) {
   const user = await requireUser();
   const number = decodeURIComponent((await params).number);
-  const [data, results, activity, photos] = await Promise.all([getProject(number), loadResults(number), loadPunchActivity(number, true), loadPhotoManifest(number)]);
+  const [data, results, activity, photos, pdf] = await Promise.all([getProject(number), loadResults(number), loadPunchActivity(number, true), loadPhotoManifest(number), latestReport(number)]);
   const report = canEdit(user) ? await reportJob(number) : null;
   if (!data || !canSee(user, data.project.id)) notFound();
   const { project: p, deficiencies } = data;
@@ -37,6 +38,12 @@ export default async function DeficienciesPage({ params }: { params: Promise<{ n
               <Breakdown title="Open by assigned contact" rows={group("open_contact")} />
               <Breakdown title="All by status" rows={group("status")} showTotal />
             </div>
+            {pdf && (
+              <div className="card pdf-card">
+                <a className="btn" href={`/api/punch-report/${encodeURIComponent(number)}`} download style={{ textDecoration: "none" }}>⬇ Download the punch list (PDF)</a>
+                <span className="muted">{pdf.name}{pdf.date ? ` · report from ${new Date(pdf.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}` : ""}</span>
+              </div>
+            )}
             {canEdit(user) && <ReportButton project={number} initial={report} />}
             {results ? <DeficiencyList items={results.deficiencies} project={number} activity={activity} photos={photos}
               me={{ role: user.role, email: user.email, canRespond: user.role === "customer" || user.role === "admin", canNote: user.role !== "viewer" }} /> :

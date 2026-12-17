@@ -114,6 +114,12 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   `save_report`: Deficiency Reports folder (created if missing) + "<name> TAB Deficiency Report MM-DD-YY.pdf" (`report_name`), then
   `_save_photos` and `_save_punch_list`. The Monday/Daily automatic emails (later) reuse this job.
 
+## Punch list PDF download
+- `photos.update_photos(..., send_pdf)` also sends the newest report PDF (when its hash changed, or once if never sent: local
+  record pdf_sent) → POST /api/worker/report-pdf/{key}?name&date&hash&part&parts (3.5 MB pieces, joined on the last one) →
+  `lib/reportPdf.ts` Blob reports/<key>/<id>.pdf + index.json (newest first; old PDFs kept for older email links).
+  GET /api/punch-report/{key} (anyone who canSee, customers too) downloads the newest; Deficiencies tab "Download the punch list".
+
 ## Punch item photos
 - Worker `hitlist/photos.py`: during each docs job (`runner._save_photos`, never fails the job) the newest PDF in Deficiency Reports
   (`newest_report`) is read when its content_hash changed: `extract_photos` matches each image to the "Issue ID: NNNN" above it

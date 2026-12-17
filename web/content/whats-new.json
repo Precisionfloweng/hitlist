@@ -2,6 +2,12 @@
  {
   "date": "2026-12-17",
   "audience": "all",
+  "title": "Download the punch list PDF",
+  "text": "The Deficiencies tab has a Download the punch list (PDF) button with the latest deficiency report (the original from BuildingStart). Customers can use it too."
+ },
+ {
+  "date": "2026-12-17",
+  "audience": "all",
   "title": "Build the punch list report from Hitlist",
   "text": "The Deficiencies tab has a Build the punch list report button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
  },
