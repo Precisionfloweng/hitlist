@@ -183,23 +183,27 @@ _REPORT_ROWS_JS = r"""
 }
 """
 
-_MARK_NEW_JS = r"""
+_NEW_REPORT_URL_JS = r"""
 (wanted) => {
+  // the link of the "Deficiency Report" row whose text matches (e.g. "Deficiency Report Dec 17 12:42")
   const when = /\b[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2}\b/;
-  for (const el of document.querySelectorAll('a, span, div, td, li')) {
-    if (el.children.length > 1) continue;
+  for (const el of document.querySelectorAll('a')) {
     if ((el.textContent || '').trim() !== 'Deficiency Report') continue;
     let row = el.parentElement, hops = 0;
     while (row && hops < 5 && !when.test(row.innerText || '')) { row = row.parentElement; hops++; }
-    if (row && (row.innerText || '').replace(/\s+/g, ' ').trim() === wanted) { el.setAttribute('data-hitlist-new', '1'); return true; }
+    if (row && (row.innerText || '').replace(/\s+/g, ' ').trim() === wanted) return el.href || '';
   }
-  return false;
+  return '';
 }
 """
 
 _CLICK_DOWNLOAD_JS = r"""
 () => {
-  // the "Download" on the "Deficiency Report" line (not "Project Deficiency Summary Report"): look up a few levels
+  // BuildingStart marks each report's links with its name: <span class="ReportExecuteLinks"
+  // data-reportdisplayname="Deficiency Report"><a class="Download">
+  const exact = document.querySelector('.ReportExecuteLinks[data-reportdisplayname="Deficiency Report"] a.Download');
+  if (exact) { exact.click(); return 'Deficiency Report (by name)'; }
+  // otherwise: the "Download" on the "Deficiency Report" line (not "Project Deficiency Summary Report"): look up a few levels
   // from each Download for the smallest block whose text starts with "Deficiency Report"
   const norm = (t) => (t || '').replace(/\s+/g, ' ').trim();
   for (const el of document.querySelectorAll('a, span, button, input, div, td')) {
@@ -301,18 +305,19 @@ def _report_center_download(page, context, out_path: Path, status: Callable[[str
         raise RuntimeError(f"BuildingStart didn't list a new Deficiency Report within {wait_minutes} minutes")
 
     status("Downloading the report")
-    if not page.evaluate(_MARK_NEW_JS, new_row):
-        raise RuntimeError("Found the new report in the list but couldn't click it")
-    target = page.locator("[data-hitlist-new='1']").first
-    try:
-        with page.expect_download(timeout=120000) as dl:
-            target.click()
-        dl.value.save_as(str(out_path))
-    except Exception:  # noqa: BLE001 - some browsers open the PDF in a tab instead of downloading it
-        pdf_pages = [pg for pg in context.pages if pg is not page and ".pdf" in pg.url.lower()]
-        if not pdf_pages:
-            raise
-        out_path.write_bytes(context.request.get(pdf_pages[-1].url).body())
+    url = page.evaluate(_NEW_REPORT_URL_JS, new_row)
+    if not url:
+        raise RuntimeError("Found the new report in the list but not its download link")
+    # The link opens in a new tab; fetch it directly with the same sign-in instead. Right after BuildingStart lists
+    # the report it may still be finishing it, so try for a couple of minutes.
+    body = b""
+    for _ in range(24):
+        r = context.request.get(url, timeout=120000)
+        body = r.body() if r.ok else b""
+        if body[:4] == b"%PDF":
+            break
+        time.sleep(5)
+    out_path.write_bytes(body)
     if out_path.read_bytes()[:4] != b"%PDF":
         raise RuntimeError("The downloaded report isn't a PDF")
     return out_path
