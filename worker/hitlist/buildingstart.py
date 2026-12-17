@@ -199,12 +199,21 @@ _MARK_NEW_JS = r"""
 
 _CLICK_DOWNLOAD_JS = r"""
 () => {
-  // the "Download" next to "Deficiency Report" (not "Project Deficiency Summary Report")
-  for (const el of document.querySelectorAll('a, span, button, input')) {
-    const label = ((el.textContent || el.value || '') + '').trim();
-    if (label !== 'Download') continue;
-    const line = (el.parentElement?.innerText || '').replace(/\s+/g, ' ').trim();
-    if (/^Deficiency Report\b/.test(line) && !/Summary/i.test(line)) { el.click(); return line; }
+  // the "Download" on the "Deficiency Report" line (not "Project Deficiency Summary Report"): look up a few levels
+  // from each Download for the smallest block whose text starts with "Deficiency Report"
+  const norm = (t) => (t || '').replace(/\s+/g, ' ').trim();
+  for (const el of document.querySelectorAll('a, span, button, input, div, td')) {
+    const label = norm(el.children.length ? '' : (el.textContent || el.value || ''));
+    if (label !== 'Download' && !(el.tagName === 'INPUT' && norm(el.value) === 'Download')) continue;
+    let box = el.parentElement;
+    for (let hops = 0; box && hops < 4; hops++, box = box.parentElement) {
+      const line = norm(box.innerText);
+      if (line.length > 120) break;
+      if (/^Deficiency Report\b/.test(line) && !/Summary/i.test(line)) { el.click(); return line; }
+      // label in a sibling cell: <td>Deficiency Report</td><td><a>Download</a></td>
+      const prev = norm(box.previousElementSibling?.innerText);
+      if (/^Deficiency Report$/.test(prev)) { el.click(); return prev + ' ' + line; }
+    }
   }
   return '';
 }
@@ -265,8 +274,13 @@ def _report_center_download(page, context, out_path: Path, status: Callable[[str
 
     status("Building the deficiency report")
     page.get_by_text("Project Deficiency Report", exact=True).first.click()
-    time.sleep(2)
-    if not page.evaluate(_CLICK_DOWNLOAD_JS):
+    clicked = ""
+    for _ in range(10):                      # the section may load a moment after it opens
+        time.sleep(1.5)
+        clicked = page.evaluate(_CLICK_DOWNLOAD_JS)
+        if clicked:
+            break
+    if not clicked:
         raise RuntimeError("Couldn't find the Download link next to Deficiency Report in the Report Center")
 
     status("Waiting for BuildingStart to finish the report")
