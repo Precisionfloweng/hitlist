@@ -248,7 +248,7 @@ def download_deficiency_report(project_number: str, output_dir: Path, username: 
             _open_project(page, project_number, project_name, username, password, status)
 
             out_path = _report_center_download(page, context, output_dir / f"{project_number}_Deficiency_Report.pdf",
-                                               status, wait_minutes)
+                                               status, wait_minutes, debug_dir=debug_dir)
             status("Report downloaded")
             return out_path
         except Exception:
@@ -265,7 +265,7 @@ def download_deficiency_report(project_number: str, output_dir: Path, username: 
             context.close()
 
 def _report_center_download(page, context, out_path: Path, status: Callable[[str], None], wait_minutes: int = 10,
-                            open_reports: bool = True) -> Path:
+                            open_reports: bool = True, debug_dir: Path | None = None) -> Path:
     """From the project's page: Report Center → Project Deficiency Report → Download, wait for the new report in
     the list, download it to out_path."""
     if open_reports:
@@ -308,15 +308,43 @@ def _report_center_download(page, context, out_path: Path, status: Callable[[str
     url = page.evaluate(_NEW_REPORT_URL_JS, new_row)
     if not url:
         raise RuntimeError("Found the new report in the list but not its download link")
-    # The link opens in a new tab; fetch it directly with the same sign-in instead. Right after BuildingStart lists
-    # the report it may still be finishing it, so try for a couple of minutes.
-    body = b""
-    for _ in range(24):
+    # The link opens in a new tab. First fetch it directly with the same sign-in (BuildingStart may still be finishing
+    # the file, so try for a while); if that doesn't give a PDF, click the real link and take the download or the tab.
+    body, note, last_bad = b"", "", b""
+    for _ in range(8):
         r = context.request.get(url, timeout=120000)
         body = r.body() if r.ok else b""
+        note = f"HTTP {r.status}, {r.headers.get('content-type', '?')}, {len(r.body() if r.ok else b'')} bytes"
         if body[:4] == b"%PDF":
             break
+        last_bad = r.body()
         time.sleep(5)
+    if body[:4] != b"%PDF":
+        if debug_dir:
+            debug_dir.mkdir(parents=True, exist_ok=True)
+            (debug_dir / f"report-response-{time.strftime('%Y%m%d-%H%M%S')}.html").write_bytes(last_bad[:2_000_000])
+        status("Downloading the report (opening the link)")
+        page.evaluate("u => { for (const a of document.querySelectorAll('a')) if (a.href === u) "
+                      "{ a.setAttribute('data-hitlist-report', '1'); a.removeAttribute('target'); return; } }", url)
+        link = page.locator("a[data-hitlist-report='1']").first
+        try:
+            with page.expect_download(timeout=90000) as dl:
+                link.click()                     # same tab (target removed): a PDF download, or the PDF shown
+            dl.value.save_as(str(out_path))
+            body = out_path.read_bytes()
+        except Exception:  # noqa: BLE001 - the tab may show the PDF instead of downloading it
+            tabs = [pg for pg in context.pages]
+            for t in tabs:
+                try:
+                    r2 = context.request.get(t.url, timeout=120000)
+                    if r2.ok and r2.body()[:4] == b"%PDF":
+                        body = r2.body()
+                        break
+                except Exception:  # noqa: BLE001
+                    continue
+    if body[:4] != b"%PDF":
+        raise RuntimeError(f"BuildingStart's report link didn't give a PDF ({note}). What it sent is saved in "
+                           f"logs/buildingstart_debug as report-response-….html")
     out_path.write_bytes(body)
     if out_path.read_bytes()[:4] != b"%PDF":
         raise RuntimeError("The downloaded report isn't a PDF")

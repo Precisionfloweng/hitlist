@@ -150,7 +150,8 @@ def process_report_job(store: HitlistStore, settings: Settings, job: dict[str, s
         elif isinstance(exc, ExportError):
             message = "The sync before the report failed: " + friendly_error(exc, job.get("message", ""))
         else:
-            message = (f"Building the report in BuildingStart failed at \"{job.get('message', '')}\" ({type(exc).__name__}). "
+            detail = str(exc).split("\n")[0][:250] or type(exc).__name__
+            message = (f"Building the report in BuildingStart failed at \"{job.get('message', '')}\": {detail}. "
                        f"A screenshot was saved on the server in logs/buildingstart_debug.")
         store.set_job(job, status=FAILED, finished_at=now_iso(), message=message[:500])
 
