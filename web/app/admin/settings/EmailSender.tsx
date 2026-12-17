@@ -66,7 +66,7 @@ export default function EmailSender({ configured, mine, sender, notice }: {
             Connect your work Outlook so Hitlist&apos;s emails come from your address: customers&apos; email systems trust it, replies come to you,
             and a copy of each one lands in your Sent Items.
           </p>
-          <a className="btn primary" href="/api/outlook/start" style={{ display: "inline-block", textDecoration: "none" }}>Connect my Outlook</a>
+          <a className="btn primary" href="/api/outlook/start?next=/admin/settings" style={{ display: "inline-block", textDecoration: "none" }}>Connect my Outlook</a>
         </>
       )}
       {msg && <p className={msg.ok ? "pill ok" : "error"} style={{ marginTop: 10 }}>{msg.text}</p>}

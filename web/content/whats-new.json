@@ -2,6 +2,12 @@
  {
   "date": "2026-12-17",
   "audience": "all",
+  "title": "Connect your Outlook for punch list emails",
+  "text": "New My account page (top menu): connect your work Outlook once so the punch list emails for your projects go to customers from you. Each project's Contacts tab shows the Punch emails setting (Weekly, Daily, Follow-ups only or Off)."
+ },
+ {
+  "date": "2026-12-17",
+  "audience": "all",
   "title": "Download the punch list PDF",
   "text": "The Deficiencies tab has a Download the punch list (PDF) button with the latest deficiency report (the original from BuildingStart). Customers can use it too."
  },

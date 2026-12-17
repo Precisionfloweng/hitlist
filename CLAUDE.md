@@ -140,6 +140,13 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   Outlook button must live on a page they can open (their account page / project Contacts tab), and /api/outlook/callback must
   send them back there, not to /admin/settings.
 
+## Automatic punch emails (Part B built; Part C = sending)
+- Each project's tech sends from their own Outlook: My account page (/account, `MyOutlook.tsx`, staff) → /api/outlook/start?next=/account
+  (cookie outlook_next; callback returns there). `lib/punchEmail.ts`: `senderFor(tech)` (Users by full/first name or email, staff,
+  active), `senderStatus`, `setPunchMode`. Projects column punch_emails (blank = weekly | daily | followups | off), Contacts tab
+  `PunchEmailsCard.tsx`, POST /api/punch-emails. Settings punch_emails_live = "on" is the company-wide master switch (off to start).
+  Recipients = Contacts marked on list, each To or Cc.
+
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank
   meaning "same as project_number"; a second site gets e.g. "99-083-2". URLs, Queue.project_number,

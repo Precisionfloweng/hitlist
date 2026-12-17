@@ -25,7 +25,9 @@ SCHEMA: dict[str, list[str]] = {
                  # who pressed Sync for the last good sync (their name from Users, else their email; "server" = from the server)
                  "last_sync_by",
                  # overall % complete by work per unit (hitlist/completion.py); the website updates it when weights change
-                 "complete_pct"],
+                 "complete_pct",
+                 # automatic punch emails for this project: weekly (blank = weekly) | daily | followups | off
+                 "punch_emails"],
     # projects: for role "customer", the project keys they may see (" | " separated)
     "Users": ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],
     # customers' punch list responses and everyone's notes on punch items (website, Punch list tab); one row per change

@@ -19,6 +19,7 @@ export default async function Header({ user }: { user: User }) {
           ...(user.role !== "customer" ? [{ href: "/rules", label: "Default Rules" }] : []),
           ...(user.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
           ...(user.role !== "customer" ? [{ href: "/help", label: "Help" }, { href: "/training", label: "🎬 Training" }] : []),
+          { href: "/account", label: "My account" },
         ]} />
       </div>
     </header>

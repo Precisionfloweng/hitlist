@@ -6,6 +6,9 @@ import { canEdit, canSee, requireUser } from "@/lib/auth";
 import { getProject } from "@/lib/data";
 import { loadContacts } from "@/lib/contacts";
 import { loadResults } from "@/lib/results";
+import { loadSettings } from "@/lib/settings";
+import { senderStatus } from "@/lib/punchEmail";
+import PunchEmailsCard from "./PunchEmailsCard";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +20,15 @@ export default async function ContactsPage({ params }: { params: Promise<{ numbe
   const [data, results, contacts] = await Promise.all([getProject(number), loadResults(number), loadContacts(number)]);
   if (!data || !canSee(user, data.project.id)) notFound();
   const p = data.project;
+  const [sender, settings] = await Promise.all([senderStatus(p.tech), loadSettings()]);
   return (
     <>
       <Header user={user} />
       <main>
         <ProjectHeader user={{ customer: false, canSync: canEdit(user) }} project={p} tab="contacts"
           missingRequired={results?.summary.missing_required} notes={results?.notes?.length} />
+        <PunchEmailsCard project={p.id} mode={p.punchEmails} sender={sender} live={settings.punch_emails_live === "on"}
+          canEdit={canEdit(user)} isMe={sender.user?.email === user.email.toLowerCase()} recipients={contacts.filter((c) => c.onList && c.email).length} />
         <ContactsList project={p.id} subject={`${p.name} - TAB Deficiency List`} initial={contacts} canEdit={canEdit(user)} />
       </main>
     </>

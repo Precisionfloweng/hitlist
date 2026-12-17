@@ -6,10 +6,12 @@ import { connect, readState } from "@/lib/outlook";
 /** Microsoft sends people back here after "Connect my Outlook". */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const back = (result: string) => NextResponse.redirect(`${url.origin}/admin/settings?outlook=${encodeURIComponent(result)}#email`);
+  const jar = await cookies();
+  const next = /^\/[A-Za-z0-9/_-]*$/.test(jar.get("outlook_next")?.value || "") ? jar.get("outlook_next")!.value : "/account";
+  jar.delete("outlook_next");
+  const back = (result: string) => NextResponse.redirect(`${url.origin}${next}?outlook=${encodeURIComponent(result)}#email`);
   const user = await currentUser();
   if (!user) return NextResponse.redirect(`${url.origin}/login`);
-  const jar = await cookies();
   const state = url.searchParams.get("state") || "";
   const saved = jar.get("outlook_state")?.value;
   jar.delete("outlook_state");

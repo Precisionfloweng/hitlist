@@ -15,7 +15,9 @@ export const SCHEMA = {
     // who pressed Sync for the last good sync (name from Users, else email; "server" = from the server)
     "last_sync_by",
     // overall % complete by work per unit (lib/completion.ts); written by the server, and here when weights change
-    "complete_pct"],
+    "complete_pct",
+    // automatic punch emails for this project: weekly (blank = weekly) | daily | followups | off
+    "punch_emails"],
   // projects: for role "customer", the project keys they may see (" | " separated)
   // last_seen: date (Central) the person last opened the app, updated at most once a day.
   Users: ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],

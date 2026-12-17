@@ -9,8 +9,13 @@ export async function GET(req: Request) {
   const origin = new URL(req.url).origin;
   if (!user) return NextResponse.redirect(`${origin}/login`);
   if (user.role !== "admin" && user.role !== "tech") return NextResponse.redirect(`${origin}/projects`);
-  if (!outlookConfigured()) return NextResponse.redirect(`${origin}/admin/settings?outlook=not-configured`);
+  // where to come back to afterwards: a page on this site (My account, or Admin → Settings for admins)
+  const nextParam = new URL(req.url).searchParams.get("next") || "";
+  const next = /^\/[A-Za-z0-9/_-]*$/.test(nextParam) ? nextParam : "/account";
+  if (!outlookConfigured()) return NextResponse.redirect(`${origin}${next}?outlook=not-configured`);
   const state = makeState(user.email);
-  (await cookies()).set("outlook_state", state, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 900, path: "/" });
+  const jar = await cookies();
+  jar.set("outlook_state", state, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 900, path: "/" });
+  jar.set("outlook_next", next, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 900, path: "/" });
   return NextResponse.redirect(authorizeUrl(origin, user.email, state));
 }

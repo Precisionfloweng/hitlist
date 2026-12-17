@@ -161,6 +161,7 @@ export default async function HelpPage() {
 
         <section id="contacts">
           <h2>Contacts</h2>
+          <p><b>Punch emails.</b> Hitlist can send the punch list to the project&apos;s contacts for you, from the project tech&apos;s own Outlook. Each tech connects once on <Link href="/account">My account</Link> → <b>Connect my Outlook</b> (sign in with your work email and Accept; Hitlist can only send as you, never read your mail). At the top of each project&apos;s Contacts tab, <b>Punch emails</b> sets how often: <b>Weekly</b> (Mondays 7 AM, only when there are new items; the default), <b>Daily</b> (weekdays 7 AM, only when there are new items), <b>Follow-ups only</b> or <b>Off</b>. It goes to the contacts marked on list, as To or Cc, with the punch list PDF attached. Nothing is sent until an admin turns automatic punch emails on.</p>
           <p>The <b>Contacts</b> tab keeps the project&apos;s email list for the deficiency list in one place, so you don&apos;t have to dig up the last email to find everyone. Techs and admins add, edit and remove contacts; customers don&apos;t see this tab.</p>
           <ul>
             <li>When someone asks to be added, type their name, position, company, trade and email into <b>Add a contact</b>.</li>
