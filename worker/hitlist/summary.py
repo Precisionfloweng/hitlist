@@ -310,7 +310,9 @@ def send_weekly_summary(store: HitlistStore, settings: Settings, mailer: Mailer,
     intro = "Here are your projects and when each was last synced. Click a project to open it, and press Sync on any you've worked on this week."
     for email, mine in by_email.items():
         html, text = _with_punch(_body(intro, mine, settings.app_url, show_tech=False), mine, notes)
-        mailer.send([email], "Weekly Hitlist summary", new_tech + html, dry_run, text=new_tech_text + text)
+        # the techs' email: their projects first, What's new at the bottom
+        mailer.send([email], "Weekly Hitlist summary", html + (f'<div style="height:22px"></div>{new_tech}' if new_tech else ""),
+                    dry_run, text=text + ("\n\n" + new_tech_text.rstrip() if new_tech_text else ""))
         sent[email] = len(mine)
     for email in admin_emails(store, settings):
         html, text = _with_punch(_body("All active projects, the longest since a sync first.", projects, settings.app_url, show_tech=True),

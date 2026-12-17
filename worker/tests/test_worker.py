@@ -367,6 +367,9 @@ def test_weekly_summary_whats_new(tmp_path):
     boss = next(m for m in mail.sent if m["To"] == "boss@example.com").get_body(("html",)).get_content()
     assert "New tab" in tech and "Admin bit" not in tech and "Old news" in tech     # newest 10, however old
     assert "New tab" in boss and "Admin bit" in boss
+    assert tech.index("Sample Building") < tech.index("New in Hitlist")          # techs: projects first, What's new last
+    tech_text = next(m for m in mail.sent if m["To"] == "tech@example.com").get_body(("plain",)).get_content()
+    assert tech_text.index("Sample Building") < tech_text.index("NEW IN HITLIST")
     mail2 = Mailer("app@example.com", "")
     send_weekly_summary(store, s, mail2, now=now, dry_run=True, whats_new=[])
     assert "New in Hitlist" not in mail2.sent[0].get_body(("html",)).get_content()
