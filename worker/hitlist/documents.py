@@ -2,7 +2,7 @@
 and hand the text to the website so AI Tools can answer questions about specs and submittals.
 
 Every project folder has the same sub-folders; only these are read (in this order):
-Drawings and Specs, Submittal, ASIs and RFIs, Change Orders, Deficiency Reports (every punch list sent).
+Drawings and Specs, Submittal, ASIs and RFIs, Change Orders, Deficiency Reports (every deficiency list sent).
 
 What the website gets (all gzipped JSON, stored privately in Vercel Blob under docs/<project>/):
   manifest  {project, folder, updated_at, files: [{id, category, name, path, modified, hash, pages, parts}], skipped}
@@ -193,12 +193,12 @@ def documents_folder(dbx: Dropbox, folder: dict, name: str) -> dict:
     return best
 
 
-# ---- last punch list sent -----------------------------------------------------------------
+# ---- last deficiency list sent -----------------------------------------------------------------
 PUNCH_FOLDER = "Deficiency Reports"
 
 
 def last_punch_list(dbx: Dropbox, folder: dict) -> dict | None:
-    """The newest file in the project's Deficiency Reports folder (techs save each sent punch list there):
+    """The newest file in the project's Deficiency Reports folder (techs save each sent deficiency list there):
     {"name", "date"}; {} when the folder is empty; None when the project folder has no such folder.
     Only names and dates are read, never the files."""
     sub = match_folder(dbx.folders(folder["path_lower"]), PUNCH_FOLDER)

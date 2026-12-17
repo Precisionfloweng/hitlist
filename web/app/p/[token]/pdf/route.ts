@@ -1,4 +1,4 @@
-// Download from a punch email link (no sign-in): the report sent with that email, or a newer one of the same project.
+// Download from a deficiency email link (no sign-in): the report sent with that email, or a newer one of the same project.
 import { readToken, punchLog, LINK_DAYS } from "@/lib/punchSend";
 import { attachment, loadReportPdf, reportIndex } from "@/lib/reportPdf";
 

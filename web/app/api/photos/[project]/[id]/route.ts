@@ -1,4 +1,4 @@
-// A punch item photo, for people who can see the project (customers included).
+// A deficiency photo, for people who can see the project (customers included).
 import { canSee, currentUser } from "@/lib/auth";
 import { loadPhoto } from "@/lib/photos";
 

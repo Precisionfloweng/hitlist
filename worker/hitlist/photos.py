@@ -1,4 +1,4 @@
-"""Punch item photos: pulled out of the newest deficiency report PDF (BuildingStart's "Deficiency Report") in the
+"""Deficiency photos: pulled out of the newest deficiency report PDF (BuildingStart's "Deficiency Report") in the
 project's Dropbox Deficiency Reports folder and sent to the website, where the Deficiencies tab shows them.
 
 In that PDF each item starts with "Issue ID: 0026 ..." and its photos sit under it (possibly on the next page).

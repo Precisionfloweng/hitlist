@@ -35,7 +35,7 @@ def item_key(d: dict[str, Any]) -> str:
 
 
 def retest_counts(store: HitlistStore, results_dir: Path | None) -> dict[str, int]:
-    """Punch items the customer marked "Fixed – ready for retest" that are still open (per the last results file;
+    """Deficiencies the customer marked "Fixed – ready for retest" that are still open (per the last results file;
     with no file, every item marked Fixed counts)."""
     out: dict[str, int] = {}
     for key, items in store.punch_responses().items():
@@ -90,7 +90,7 @@ def _table(projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> str
         return (f'align="{align}" style="text-align:{align};padding:8px 10px;background:{BRAND};color:#ffffff;'
                 f'font-family:{FONT};font-size:13px;font-weight:bold"')
     cols = ["Project", *(["Tech"] if show_tech else []), "Last sync", "Complete", "Open deficiencies", "Ready for retest",
-            "Possible issues", "Last punch list"]
+            "Possible issues", "Last deficiency list"]
     head = "<tr>" + "".join(f"<th {th(i)}>{c}</th>" for i, c in enumerate(cols)) + "</tr>"
     rows = []
     for i, p in enumerate(projects):
@@ -114,7 +114,7 @@ def _table(projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> str
 
 
 def punch_text(p: dict[str, Any]) -> str:
-    """When the last punch list was sent: the newest file in the project's Dropbox Deficiency Reports folder."""
+    """When the last deficiency list was sent: the newest file in the project's Dropbox Deficiency Reports folder."""
     if not p.get("punch_sent"):
         return "None yet" if p.get("dropbox_id") else "–"
     d = p.get("punch_days")
@@ -152,13 +152,13 @@ def _text(projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> str:
                    f"Open deficiencies: {p.get('open_deficiencies') or 0} | "
                    f"Ready for retest: {p.get('retest') or 0} | "
                    f"Possible issues: {'-' if _issue_count(p) is None else _issue_count(p)} | "
-                   f"Last punch list: {punch_text(p)}"
+                   f"Last deficiency list: {punch_text(p)}"
                    + (f"\n   {_link(app_url, p)}" if app_url else ""))
     return "\n\n".join(out)
 
 
 def punch_notes(store: HitlistStore, now: datetime | None = None) -> dict[str, list[str]]:
-    """Per project key, what happened with punch emails in the last week, for the Monday email."""
+    """Per project key, what happened with deficiency emails in the last week, for the Monday email."""
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(days=8)).astimezone(timezone.utc).isoformat()
     try:
@@ -169,7 +169,7 @@ def punch_notes(store: HitlistStore, now: datetime | None = None) -> dict[str, l
     for r in sorted(rows, key=lambda r: r.get("sent_at", "")):
         if r.get("sent_at", "") < since:
             continue
-        kind = "follow-up" if r.get("kind") == "followup" else "punch list"
+        kind = "follow-up" if r.get("kind") == "followup" else "deficiency list"
         new = len([x for x in (r.get("new_ids") or "").split(",") if x])
         what = f"{kind}, {r.get('items') or 0} items" + (f" ({new} new)" if new else "")
         st = r.get("status")
@@ -177,9 +177,9 @@ def punch_notes(store: HitlistStore, now: datetime | None = None) -> dict[str, l
             seen = r.get("viewed_by") or (f"viewed {r.get('views')} time(s)" if (r.get("views") or "0") != "0" else "not opened yet")
             out[r["project_number"]].append(f"Sent {kind} ({r.get('items') or 0} items): {seen}")
         elif st == "would_send":
-            out[r["project_number"]].append(f"Would have sent a {what} (automatic punch emails are off)")
+            out[r["project_number"]].append(f"Would have sent a {what} (automatic deficiency emails are off)")
         elif st == "failed":
-            out[r["project_number"]].append(f"Punch email NOT sent: {r.get('message', '')}")
+            out[r["project_number"]].append(f"Deficiency email NOT sent: {r.get('message', '')}")
         elif st == "flag":
             out[r["project_number"]].append(f"{r.get('message', '')}: give the customer a call")
     # the last two emails sent, both never opened (and at least 2 days old)
@@ -191,7 +191,7 @@ def punch_notes(store: HitlistStore, now: datetime | None = None) -> dict[str, l
     for key, sent in by_project.items():
         last2 = sorted(sent, key=lambda r: r.get("sent_at", ""))[-2:]
         if len(last2) == 2 and all((r.get("views") or "0") == "0" and r.get("sent_at", "") < old for r in last2):
-            out[key].append("The last two punch emails were never opened: check the customer is getting them")
+            out[key].append("The last two deficiency emails were never opened: check the customer is getting them")
     return dict(out)
 
 
@@ -199,10 +199,10 @@ def _punch_block(projects: list[dict[str, Any]], notes: dict[str, list[str]]) ->
     lines = [(p, notes[project_key(p)]) for p in projects if notes.get(project_key(p))]
     if not lines:
         return "", ""
-    html = (f'<p style="margin:18px 0 6px;font-weight:bold">Punch emails</p><ul style="margin:0;padding-left:20px">' +
+    html = (f'<p style="margin:18px 0 6px;font-weight:bold">Deficiency emails</p><ul style="margin:0;padding-left:20px">' +
             "".join(f"<li><b>{esc(p['project_number'])} {esc(p['name'])}</b>: {'; '.join(esc(n) for n in ns)}</li>" for p, ns in lines) +
             "</ul>")
-    text = "\n\nPunch emails\n" + "\n".join(f" - {p['project_number']} {p['name']}: {'; '.join(ns)}" for p, ns in lines)
+    text = "\n\nDeficiency emails\n" + "\n".join(f" - {p['project_number']} {p['name']}: {'; '.join(ns)}" for p, ns in lines)
     return html, text
 
 
@@ -210,8 +210,8 @@ def _body(intro: str, projects: list[dict[str, Any]], app_url: str, show_tech: b
     html = (f"<p style=\"margin:0 0 14px\">{intro}</p>" + _table(projects, app_url, show_tech)
             + f'<p style="margin:14px 0 0;font-size:12px;color:{MUTED}">Red means 7 or more days since the last sync. '
               f'Possible issues are units ticked Completed in BuildingStart with required fields still empty '
-              f'(listed on the project\'s Overview). Ready for retest is open punch items the customer marked '
-              f'"Fixed – ready for retest" on the website. Last punch list is the newest file in the project\'s Dropbox '
+              f'(listed on the project\'s Overview). Ready for retest is open deficiencies the customer marked '
+              f'"Fixed – ready for retest" on the website. Last deficiency list is the newest file in the project\'s Dropbox '
               f'Deficiency Reports folder.</p>')
     return html, intro + "\n\n" + _text(projects, app_url, show_tech)
 
@@ -295,7 +295,7 @@ def send_weekly_summary(store: HitlistStore, settings: Settings, mailer: Mailer,
     if not dry_run:
         from .runner import refresh_punch_lists
         n = refresh_punch_lists(store, settings)
-        log.info("Checked the last punch list for %s project(s)", n)
+        log.info("Checked the last deficiency list for %s project(s)", n)
     entries = load_whats_new(settings) if whats_new is None else whats_new
     new_tech, new_tech_text = whats_new_block(entries, admin=False, now=now, app_url=settings.app_url)
     new_admin, new_admin_text = whats_new_block(entries, admin=True, now=now, app_url=settings.app_url)

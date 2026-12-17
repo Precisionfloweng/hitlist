@@ -10,7 +10,7 @@ const MODES = [
   { key: "off", label: "Off" },
 ];
 
-/** Top of the Contacts tab: how often the punch list goes out automatically, and who it comes from. */
+/** Top of the Contacts tab: how often the deficiency list goes out automatically, and who it comes from. */
 export default function PunchEmailsCard({ project, mode: initial, sender, live, canEdit, isMe, recipients }: {
   project: string; mode: string; sender: Status; live: boolean; canEdit: boolean; isMe: boolean; recipients: number;
 }) {
@@ -31,16 +31,16 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
   return (
     <div className="card punch-emails">
       <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <b>Punch emails</b>
-        <select value={mode} disabled={!canEdit} onChange={(e) => save(e.target.value)} aria-label="Automatic punch emails">
+        <b>Deficiency emails</b>
+        <select value={mode} disabled={!canEdit} onChange={(e) => save(e.target.value)} aria-label="Automatic deficiency emails">
           {MODES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
         </select>
         {msg && <span className={msg.ok ? "pill ok" : "error"}>{msg.text}</span>}
       </div>
       <div className="muted" style={{ fontSize: 13, marginTop: 6, display: "grid", gap: 3 }}>
         <div>From: {who}</div>
-        <div>To: the {recipients} contact{recipients === 1 ? "" : "s"} below marked <b>on list</b> (each as To or Cc), with the punch list PDF attached.</div>
-        {!live && <div><span className="pill gray">Not sending yet</span> Automatic punch emails are turned off company-wide until an admin turns them on (Admin → Settings).</div>}
+        <div>To: the {recipients} contact{recipients === 1 ? "" : "s"} below marked <b>on list</b> (each as To or Cc), with the deficiency list PDF attached.</div>
+        {!live && <div><span className="pill gray">Not sending yet</span> Automatic deficiency emails are turned off company-wide until an admin turns them on (Admin → Settings).</div>}
       </div>
     </div>
   );

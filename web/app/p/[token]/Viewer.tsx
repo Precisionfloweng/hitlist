@@ -34,15 +34,15 @@ export default function Viewer({ token, project, names, tracked, report, newer }
     <div>
       {newer && (
         <p className="pill warn" style={{ display: "block", margin: "0 0 12px", padding: "8px 10px" }}>
-          There&apos;s a newer punch list ({newer.date}).{" "}
+          There&apos;s a newer deficiency list ({newer.date}).{" "}
           <a href={`/p/${token}/pdf?r=${newer.id}`}>Download the newest</a>
         </p>
       )}
       <p style={{ margin: "0 0 12px" }}>{report.name}{report.date ? <span className="muted"> · {report.date}</span> : null}</p>
-      <a className="btn primary" href={`/p/${token}/pdf?r=${report.id}`} style={{ display: "inline-block", textDecoration: "none" }}>⬇ Download the punch list (PDF)</a>
+      <a className="btn primary" href={`/p/${token}/pdf?r=${report.id}`} style={{ display: "inline-block", textDecoration: "none" }}>⬇ Download the deficiency list (PDF)</a>
       <p className="muted" style={{ margin: "16px 0 0", fontSize: 13 }}>
-        Please reply to the punch list email with the status of each item. If you have a Hitlist sign-in, you can also{" "}
-        <a href={`/projects/${encodeURIComponent(project)}/deficiencies`}>mark items on the punch list online</a>.
+        Please reply to the deficiency list email with the status of each item. If you have a Hitlist sign-in, you can also{" "}
+        <a href={`/projects/${encodeURIComponent(project)}/deficiencies`}>mark items on the deficiency list online</a>.
       </p>
     </div>
   );

@@ -18,7 +18,7 @@ SCHEMA: dict[str, list[str]] = {
                  "open_deficiencies", "open_high", "gap_flags", "project_id",
                  # Dropbox project folder (found by the server, or pasted on the website) and the document index
                  "dropbox_id", "dropbox_path", "docs_updated", "docs_status",
-                 # newest file in the project's Dropbox "Deficiency Reports" folder = last punch list sent
+                 # newest file in the project's Dropbox "Deficiency Reports" folder = last deficiency list sent
                  "punch_sent", "punch_file",
                  # the BuildingStart values sent to the website for Search the Documents (date, and "ok: N units..." or the problem)
                  "values_updated", "values_status",
@@ -26,12 +26,12 @@ SCHEMA: dict[str, list[str]] = {
                  "last_sync_by",
                  # overall % complete by work per unit (hitlist/completion.py); the website updates it when weights change
                  "complete_pct",
-                 # automatic punch emails for this project: weekly (blank = weekly) | daily | followups | off
+                 # automatic deficiency emails for this project: weekly (blank = weekly) | daily | followups | off
                  "punch_emails"],
     # projects: for role "customer", the project keys they may see (" | " separated)
     "Users": ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],
-    # customers' punch list responses and everyone's notes on punch items (website, Punch list tab); one row per change
-    # punch list emails: one row per email sent (or, while the master switch is off, that would have been sent)
+    # customers' deficiency list responses and everyone's notes on deficiencies (website, Deficiency list tab); one row per change
+    # deficiency list emails: one row per email sent (or, while the master switch is off, that would have been sent)
     # kind new | followup | preview; status sent | failed | would_send; item_ids = the Open/Recheck items it listed
     "PunchEmails": ["project_number", "id", "kind", "status", "sent_at", "sender", "to", "cc", "item_ids", "new_ids", "items", "report_id", "report_name", "message", "views", "viewed_by", "last_viewed"],
     "PunchActivity": ["project_number", "item_key", "kind", "value", "by_email", "by_name", "by_company", "by_role", "at"],

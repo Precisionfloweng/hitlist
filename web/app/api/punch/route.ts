@@ -5,7 +5,7 @@ import { addPunchActivity } from "@/lib/punch";
 import { foldActivity, itemKey, responseOf } from "@/lib/punchCore";
 import { loadPunchActivity } from "@/lib/punch";
 
-/** A customer's response on a punch item (customers and admins), or a note on it (customers, techs and admins). */
+/** A customer's response on a deficiency (customers and admins), or a note on it (customers, techs and admins). */
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   if (kind === "response" && text && !responseOf(text)) return NextResponse.json({ error: "Unknown response" }, { status: 400 });
   if ((kind === "note" || kind === "note_edit") && (!text || text.length > 2000)) return NextResponse.json({ error: "Write a note (up to 2,000 characters)" }, { status: 400 });
   const results = await loadResults(project, { all: true });
-  if (!results?.deficiencies.some((d) => itemKey(d) === key)) return NextResponse.json({ error: "That punch item isn't on this project" }, { status: 404 });
+  if (!results?.deficiencies.some((d) => itemKey(d) === key)) return NextResponse.json({ error: "That deficiency isn't on this project" }, { status: 404 });
   if (kind === "note_edit" || kind === "note_delete") {
     // only your own note, and only one that's still there
     const note = foldActivity(await loadPunchActivity(project, true))[key]?.notes.find((n) => n.id === of);

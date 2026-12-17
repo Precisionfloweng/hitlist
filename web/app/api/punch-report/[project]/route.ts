@@ -8,7 +8,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ project
   if (!user || !canSee(user, project)) return new Response("Not found", { status: 404 });
   const latest = await latestReport(project);
   const stream = latest && await loadReportPdf(project, latest.id);
-  if (!latest || !stream) return new Response("No punch list report yet", { status: 404 });
+  if (!latest || !stream) return new Response("No deficiency list report yet", { status: 404 });
   return new Response(stream, { headers: { "content-type": "application/pdf", "content-disposition": attachment(latest.name),
     "cache-control": "private, no-store" } });
 }

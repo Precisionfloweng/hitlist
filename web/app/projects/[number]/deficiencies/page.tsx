@@ -40,7 +40,7 @@ export default async function DeficienciesPage({ params }: { params: Promise<{ n
             </div>
             {pdf && (
               <div className="card pdf-card">
-                <a className="btn" href={`/api/punch-report/${encodeURIComponent(number)}`} download style={{ textDecoration: "none" }}>⬇ Download the punch list (PDF)</a>
+                <a className="btn" href={`/api/punch-report/${encodeURIComponent(number)}`} download style={{ textDecoration: "none" }}>⬇ Download the deficiency list (PDF)</a>
                 <span className="muted">{pdf.name}{pdf.date ? ` · report from ${new Date(pdf.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}` : ""}</span>
               </div>
             )}

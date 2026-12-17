@@ -1,4 +1,4 @@
-// Automatic punch emails: who sends them (the project's tech, from their own Outlook) and each project's setting.
+// Automatic deficiency emails: who sends them (the project's tech, from their own Outlook) and each project's setting.
 import "server-only";
 import { ensureHeader, readTab, updateRow } from "./sheets";
 import { keyOf } from "./data";

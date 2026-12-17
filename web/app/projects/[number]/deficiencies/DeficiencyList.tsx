@@ -8,7 +8,7 @@ import PhotoViewer, { type Viewing } from "./PhotoViewer";
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /**
- * The punch list from BuildingStart, plus two Hitlist columns: the customer's Response (dropdown, saved as soon as it's
+ * The deficiency list from BuildingStart, plus two Hitlist columns: the customer's Response (dropdown, saved as soon as it's
  * picked) and Notes (a thread customers and PFE both add to). Nothing here is written back to BuildingStart.
  */
 export default function DeficiencyList({ items, project, activity: initial, me, photos }: {
@@ -64,7 +64,7 @@ export default function DeficiencyList({ items, project, activity: initial, me, 
       </div>
       {me.role === "customer" && <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
         The <span className="pr-tag">Response</span> and <span className="pr-tag">Notes</span> columns are yours to fill in. Everything else
-        comes from PFE&apos;s punch list in BuildingStart.</p>}
+        comes from PFE&apos;s deficiency list in BuildingStart.</p>}
       {photos && Object.keys(photos.items).length > 0 && <p className="muted" style={{ fontSize: 12, margin: "0 0 6px" }}>
         📷 Photos from the latest deficiency report in Dropbox: {photos.report.name}. Tap a photo to see it full size.</p>}
       {viewing && <PhotoViewer v={viewing} onClose={() => setViewing(null)} />}

@@ -1,4 +1,4 @@
-"""The deficiency report ("punch list"): BuildingStart builds the PDF, Hitlist checks it and saves it to the project's
+"""The deficiency report ("deficiency list"): BuildingStart builds the PDF, Hitlist checks it and saves it to the project's
 Dropbox Deficiency Reports folder as "<project name> TAB Deficiency Report MM-DD-YY.pdf"."""
 
 from __future__ import annotations

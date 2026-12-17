@@ -11,7 +11,7 @@ const CHAPTERS: Chapter[] = [
     desc: "Add Hitlist to the iPad (or iPhone) home screen, and install it as an app on a Windows PC, so it opens with one tap.",
     covers: ["iPad and iPhone: Add to Home Screen", "Windows PC: install it from Edge or Chrome", "Pin it to the taskbar"] },
   { id: "ch3", file: "ch3-contacts-rules.mp4", title: "Contacts, Rules & Tolerances", who: "tech", dur: "4:10",
-    desc: "Keep each job's email list, send the punch list in one tap, set the job's tolerances, change what's required for one job, and turn equipment on or off.",
+    desc: "Keep each job's email list, send the deficiency list in one tap, set the job's tolerances, change what's required for one job, and turn equipment on or off.",
     covers: ["Add, edit and remove contacts", "On list, To and Cc, and New email", "Tolerances, and the company default (Admin → Settings)", "Required, Optional and Ignore, with change history", "Equipment on/off (e.g. phase 1 already done)"] },
   { id: "ch4", file: "ch4-refine-review.mp4", title: "AI Tools: Refine & AI Review", who: "tech", dur: "2:12",
     desc: "Turn rough notes into clear deficiencies, dictate instead of typing, and have the AI check every open deficiency's wording.",

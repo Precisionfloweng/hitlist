@@ -351,7 +351,7 @@ def top_of(unit: dict[str, Any]) -> str:
 
 def active_only(results: dict[str, Any], off: set[str]) -> dict[str, Any]:
     """The results with parent units turned OFF (and everything under them) left out, every summary counted again.
-    Deficiencies and notes are kept (punch items on OFF equipment still show). Same as web lib/unitsOffCore.ts."""
+    Deficiencies and notes are kept (deficiencies on OFF equipment still show). Same as web lib/unitsOffCore.ts."""
     if not off:
         return results
     types_out = []

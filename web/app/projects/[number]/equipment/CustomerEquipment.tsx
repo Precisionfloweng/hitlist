@@ -2,13 +2,13 @@
 import { Fragment, useMemo, useState } from "react";
 import { STATUS_LABEL, type CustType } from "@/lib/customerView";
 
-/** The customer's checklist: each main unit Done / In progress / Not started, and any open punch items. */
+/** The customer's checklist: each main unit Done / In progress / Not started, and any open deficiencies. */
 export default function CustomerEquipment({ types, initialType, syncedAt }:
   { types: CustType[]; initialType?: string; syncedAt?: string }) {
   const [key, setKey] = useState(() => types.find((t) => t.key === initialType)?.key ?? types[0]?.key);
   const [notDone, setNotDone] = useState(false);
   const [q, setQ] = useState("");
-  const [openKey, setOpenKey] = useState<string | null>(null);   // the unit whose punch items are showing
+  const [openKey, setOpenKey] = useState<string | null>(null);   // the unit whose deficiencies are showing
   const t = types.find((x) => x.key === key) ?? types[0];
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -54,7 +54,7 @@ export default function CustomerEquipment({ types, initialType, syncedAt }:
           <input type="search" placeholder="Find a unit or area" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <table className="cust-table">
-          <thead><tr><th>Unit</th><th>Location</th><th>Status</th><th>Punch list</th></tr></thead>
+          <thead><tr><th>Unit</th><th>Location</th><th>Status</th><th>Deficiency list</th></tr></thead>
           <tbody>
             {rows.map((u) => {
               const k = u.path || u.name, isOpen = openKey === k;

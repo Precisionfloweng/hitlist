@@ -1,5 +1,5 @@
 // The project's deficiency report PDFs (the originals from Dropbox), kept privately so customers can download them
-// from the Deficiencies tab and from punch emails. Blob reports/<key>/<id>.pdf + index.json (newest first).
+// from the Deficiencies tab and from deficiency emails. Blob reports/<key>/<id>.pdf + index.json (newest first).
 import "server-only";
 import { get, put } from "@vercel/blob";
 

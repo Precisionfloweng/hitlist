@@ -7,7 +7,7 @@ import { loadConnection, outlookConfigured } from "@/lib/outlook";
 
 export const dynamic = "force-dynamic";
 
-/** My account: password, and (staff) Connect my Outlook so the punch list emails for their projects come from them. */
+/** My account: password, and (staff) Connect my Outlook so the deficiency list emails for their projects come from them. */
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ outlook?: string }> }) {
   const user = await currentUser();
   if (!user) redirect("/login");

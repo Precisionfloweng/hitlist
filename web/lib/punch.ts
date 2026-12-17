@@ -1,4 +1,4 @@
-// Saving and loading punch item responses and notes (Sheet tab PunchActivity, one row per change).
+// Saving and loading deficiency responses and notes (Sheet tab PunchActivity, one row per change).
 import "server-only";
 import { appendRows, ensureTab, readTab } from "./sheets";
 import type { User } from "./auth";

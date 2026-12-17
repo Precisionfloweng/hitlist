@@ -71,7 +71,7 @@ def test_units_turned_off_are_left_out_of_the_sheet_but_sent_to_the_website(samp
     p = store.project("99-001")
     assert p["units"] == "2"                      # AHU-2 and AHU-3; AHU-1 and its VAVs and coils are OFF
     assert {r["type"] for r in store.rows("Dashboard")} == {"AHUs"}
-    assert p["open_deficiencies"] == "2"          # punch items on OFF equipment still count
+    assert p["open_deficiencies"] == "2"          # deficiencies on OFF equipment still count
     saved = json.loads((tmp_path / "results" / "99-001.json").read_text())
     assert sum(len(t["units"]) for t in saved["types"]) == 7      # the website still gets every unit
 
@@ -811,4 +811,4 @@ def test_monday_email_lists_punch_emails(tmp_path):
         {"project_number": "99-001", "id": "0", "kind": "new", "status": "sent", "sent_at": "2026-12-01T13:00:00+00:00", "views": "0"}])
     send_weekly_summary(store, s, mail, now=now, dry_run=True, whats_new=[])
     text = next(m for m in mail.sent if m["To"] == "tech@example.com").get_body(("plain",)).get_content()
-    assert "Punch emails" in text and "Would have sent a punch list, 2 items (2 new)" in text
+    assert "Deficiency emails" in text and "Would have sent a deficiency list, 2 items (2 new)" in text

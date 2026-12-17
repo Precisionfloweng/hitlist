@@ -1,4 +1,4 @@
-// Customer responses and notes on punch items (Punch list tab). Client-safe: shared by the list, the notices and the API.
+// Customer responses and notes on deficiencies (Deficiency list tab). Client-safe: shared by the list, the notices and the API.
 
 export const RESPONSES = [
   { key: "fixed", label: "Fixed – ready for retest", icon: "✓", tone: "fixed" },
@@ -10,7 +10,7 @@ export const RESPONSES = [
 export type ResponseKey = (typeof RESPONSES)[number]["key"];
 export const responseOf = (key: string) => RESPONSES.find((r) => r.key === key);
 
-/** One punch item's key: its BuildingStart path (or unit name) and deficiency number. Stays the same across syncs. */
+/** One deficiency's key: its BuildingStart path (or unit name) and deficiency number. Stays the same across syncs. */
 export const itemKey = (d: { path?: string; equipment?: string; number?: string; text?: string }) =>
   `${(d.path || d.equipment || "").trim()}#${String(d.number ?? "").trim() || (d.text ?? "").trim().slice(0, 40)}`;
 

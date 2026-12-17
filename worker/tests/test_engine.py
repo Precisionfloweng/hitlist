@@ -330,5 +330,5 @@ def test_active_only_leaves_out_off_parents_and_their_children():
     assert [x["path"] for t in a["types"] for x in t["units"]] == ["RTU-2", "RTU-2/VAV-2", "RTU-2/VAV-3"]
     assert a["summary"]["units"] == 3 and a["summary"]["required_fields"] == 18 and a["summary"]["required_filled"] == 7
     assert a["types"][1]["summary"]["weighted_pct"] == 75.0                       # (100 + 50) / 2
-    assert a["deficiencies"] == results["deficiencies"]                          # punch items stay
+    assert a["deficiencies"] == results["deficiencies"]                          # deficiencies stay
     assert active_only(results, set()) is results

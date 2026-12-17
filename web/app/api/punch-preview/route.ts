@@ -1,4 +1,4 @@
-// "Send me a preview" (Contacts tab): the punch email the contacts would get, sent only to the person who asked.
+// "Send me a preview" (Contacts tab): the deficiency email the contacts would get, sent only to the person who asked.
 import { NextResponse } from "next/server";
 import { canEdit, canSee, currentUser } from "@/lib/auth";
 import { loadResults } from "@/lib/results";

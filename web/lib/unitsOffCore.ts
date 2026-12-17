@@ -1,6 +1,6 @@
 // Equipment on/off for one project (Rules → Equipment on/off). A parent unit is the first part of a unit's
 // BuildingStart Full Path (a top-level unit is its own parent); turning it OFF leaves it and everything under it out of
-// the checklist, % complete, AI Tools and emails. Punch items stay. Same sum as worker hitlist/engine.active_only.
+// the checklist, % complete, AI Tools and emails. Deficiencies stay. Same sum as worker hitlist/engine.active_only.
 // Client-safe: the on/off page uses it for its preview.
 
 type UnitLike = { name: string; path: string; required: number; required_filled: number; optional: number;

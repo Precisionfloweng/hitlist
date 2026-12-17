@@ -10,7 +10,7 @@ export type PreviewUnit = { top: string; type: string; pct: number };
 
 /**
  * Rules → Equipment on/off: one switch per parent unit (first part of its BuildingStart Full Path). OFF leaves the
- * unit and everything under it out of this job's checklist, % complete, AI Tools and emails; punch items stay.
+ * unit and everything under it out of this job's checklist, % complete, AI Tools and emails; deficiencies stay.
  * Admins and techs can change it; one Save stores the changes and recalculates the job's % right away.
  */
 export default function UnitsOffCard({ project, rows, initialOff, canEdit, units, work, fieldsPct }: {
@@ -77,7 +77,7 @@ export default function UnitsOffCard({ project, rows, initialOff, canEdit, units
         <b>Equipment on/off</b>
         <span className="muted" style={{ fontSize: 13 }}>Turn a parent unit OFF to leave it and everything under it (fans, coils,
           filters, sensors, VAVs and their grilles) out of this job&apos;s checklist, % complete, AI Tools and the Monday email. Handy when
-          part of a job (like phase 1) is already done. Nothing changes in BuildingStart; turn it back ON anytime. Punch items still show.</span>
+          part of a job (like phase 1) is already done. Nothing changes in BuildingStart; turn it back ON anytime. Deficiencies still show.</span>
       </div>
 
       <div className="row uo-tools">

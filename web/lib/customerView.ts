@@ -1,13 +1,13 @@
 // What a customer sees of the equipment: only the main units (not their fans, coils, filters…), each Done,
 // In progress or Not started from the readings of the unit and all its sub-items, and whether it has an
-// open punch item. No field-by-field detail. Client-safe (no server imports).
+// open deficiency. No field-by-field detail. Client-safe (no server imports).
 import type { Deficiency, TypeResult } from "./results";
 import { byTypeOrder } from "./typeOrder";
 import { unitWhere } from "./unitLabel";
 import { typePct } from "./weights";
 
 export type CustStatus = "done" | "progress" | "none";
-/** An open punch item, as the customer sees it (the same fields as their Deficiencies tab). */
+/** An open deficiency, as the customer sees it (the same fields as their Deficiencies tab). */
 export type CustPunch = { number: string; equipment: string; text: string; priority: string; role: string; due: string };
 export type CustUnit = { name: string; path: string; location: string; status: CustStatus; punch: number; punchItems: CustPunch[] };
 export type CustType = { key: string; name: string; export_sheet: string; units: CustUnit[]; done: number;

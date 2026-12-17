@@ -1,4 +1,4 @@
-// The server sends punch item photos here: one JPEG per call (?id=...), then the manifest (JSON) last.
+// The server sends deficiency photos here: one JPEG per call (?id=...), then the manifest (JSON) last.
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { savePhoto, savePhotoManifest } from "@/lib/photos";

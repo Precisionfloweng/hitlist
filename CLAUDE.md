@@ -191,6 +191,10 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   (date, audience "all" or "admins", title, one-line text). The Monday email shows the 10 newest (link to the rest); the Help
   page and Admin → What's new show the list. No client names in entries.
 
+## Wording
+- Users see "deficiency list", "deficiency emails", "deficiencies" (Rick, 2026-12-17), never "punch list/emails/items". Code names
+  (punch*, PunchEmails tab, /api/punch-*) stay as they are.
+
 ## Workflow
 - Rick chose to have changes pushed straight to `main`.
 - Run `python -m pytest` in `worker/` before pushing.

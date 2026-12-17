@@ -55,7 +55,7 @@ For each note decide:
 Reply with ONLY a JSON array, one object per item, in the same order:
 [{"number": "...", "ok": true|false, "suggestion": "...", "why": "...", "other": "..."}]`;
 
-const GUIDE = `You review punch-list deficiencies written by HVAC test-and-balance / commissioning technicians at
+const GUIDE = `You review deficiency list deficiencies written by HVAC test-and-balance / commissioning technicians at
 Precision Flow Engineering (PFE). Contractors and the building owner read them, so each one must be clear on its own.
 
 A good deficiency says: WHAT is wrong, WHERE (which part of the unit), the MEASURED value against the EXPECTED or
@@ -68,7 +68,7 @@ For each item decide:
   * Keep every fact, number and tag the tech wrote. Never invent readings, design values, fault codes or causes.
   * Where a needed value is missing (design GPM/CFM, fault code, which valve...), put ___ in its place.
   * Do NOT start with or repeat the equipment ID/tag (e.g. "AHU-2", "FCU-3 CC", "VAV-1-04"):
-    BuildingStart adds the equipment ID to the punch list itself. Refer to the part instead ("the cooling coil",
+    BuildingStart adds the equipment ID to the deficiency list itself. Refer to the part instead ("the cooling coil",
     "the right-hand valve", "fans 2 and 3", "the pump"). Keep other tags the tech wrote (outlet S-1, fan F2...).
   * Plain, professional field language, one to three short sentences, no markdown, no quotes around it.
   * Fix spelling and grammar. Use the trade from the assigned role when it fits.

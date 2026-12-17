@@ -1,4 +1,4 @@
-// Punch item photos (from the newest deficiency report PDF in Dropbox), stored privately in Blob photos/<key>/.
+// Deficiency photos (from the newest deficiency report PDF in Dropbox), stored privately in Blob photos/<key>/.
 import "server-only";
 import { get, put } from "@vercel/blob";
 import type { PhotoManifest } from "./photosCore";

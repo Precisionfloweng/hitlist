@@ -98,7 +98,7 @@ def process_next(store: HitlistStore, settings: Settings, mailer: Mailer,
     return True
 
 
-# ---- deficiency report (punch list PDF) -------------------------------------------------------
+# ---- deficiency report (deficiency list PDF) -------------------------------------------------------
 def default_report_fn(settings: Settings):
     def build(number: str, name: str, step: StepFn, out_dir: Path) -> Path:
         from .buildingstart import download_deficiency_report
@@ -170,7 +170,7 @@ def process_report_job(store: HitlistStore, settings: Settings, job: dict[str, s
         store.set_job(job, status=FAILED, finished_at=now_iso(), message=message[:500])
 
 
-# ---- automatic punch emails ------------------------------------------------------------------
+# ---- automatic deficiency emails ------------------------------------------------------------------
 def _setting(store: HitlistStore, name: str) -> str:
     try:
         return next((r.get("value", "") for r in store.rows("Settings") if r.get("setting") == name), "")
@@ -191,7 +191,7 @@ def _pending_dir(settings: Settings) -> Path:
 
 def process_punch_job(store: HitlistStore, settings: Settings, job: dict[str, str], export_fn: ExportFn,
                       report_fn=None, dbx=None, now: datetime | None = None, send=None) -> None:
-    """Monday (or daily) punch email check for one project: sync, decide (punchmail.decide), and when an email is
+    """Monday (or daily) deficiency email check for one project: sync, decide (punchmail.decide), and when an email is
     due build the report and get it ready to send at 7 AM. While the master switch is off, only note what would go."""
     from .dropbox import DropboxError
     from .documents import DocsError
@@ -201,7 +201,7 @@ def process_punch_job(store: HitlistStore, settings: Settings, job: dict[str, st
 
     number = job["project_number"]
     now = now or datetime.now().astimezone()
-    store.set_job(job, status=RUNNING, started_at=now_iso(), message="Syncing for the punch email")
+    store.set_job(job, status=RUNNING, started_at=now_iso(), message="Syncing for the deficiency email")
     step = _stepper(store, job)
     project = store.project(number)
     try:
@@ -218,26 +218,26 @@ def process_punch_job(store: HitlistStore, settings: Settings, job: dict[str, st
         if d.kind is None:
             if d.flag:
                 store.append("PunchEmails", [{**base, "kind": "followup", "status": "flag", "message": d.reason}])
-            store.set_job(job, status=DONE, finished_at=now_iso(), message=f"No punch email: {d.reason}")
+            store.set_job(job, status=DONE, finished_at=now_iso(), message=f"No deficiency email: {d.reason}")
             return
         new_ids = ",".join(sorted(d.new_ids, key=lambda x: int(x) if x.isdigit() else 0))
         if _setting(store, "punch_emails_live") != "on":
             store.append("PunchEmails", [{**base, "kind": d.kind, "status": "would_send", "new_ids": new_ids,
-                                          "message": f"Would have sent ({d.reason}); automatic punch emails are off"}])
-            store.set_job(job, status=DONE, finished_at=now_iso(), message=f"Would send a {d.kind} punch email (switched off)")
+                                          "message": f"Would have sent ({d.reason}); automatic deficiency emails are off"}])
+            store.set_job(job, status=DONE, finished_at=now_iso(), message=f"Would send a {d.kind} deficiency email (switched off)")
             return
         saved = _build_report(store, settings, number, project, current, step, report_fn, dbx, now.date())
         pending = {"project": number, "kind": d.kind, "item_ids": base["item_ids"], "new_ids": new_ids,
                    "report_id": saved["report_id"], "report_name": saved["name"], "day": now.date().isoformat()}
         _pending_dir(settings).mkdir(parents=True, exist_ok=True)
         (_pending_dir(settings) / f"{number.replace('/', '_')}.json").write_text(json.dumps(pending), encoding="utf-8")
-        msg = f"Punch email ready ({d.reason}); it goes out at 7 AM"
+        msg = f"Deficiency email ready ({d.reason}); it goes out at 7 AM"
         if now.hour >= SEND_HOUR:
             send_pending(store, settings, now, send)
-            msg = f"Punch email sent ({d.reason})"
+            msg = f"Deficiency email sent ({d.reason})"
         store.set_job(job, status=DONE, finished_at=now_iso(), message=msg)
     except Exception as exc:  # noqa: BLE001 - noted for the Monday email; the worker keeps going
-        log.exception("Punch email check for %s failed", number)
+        log.exception("Deficiency email check for %s failed", number)
         message = str(exc) if isinstance(exc, (ReportError, DocsError, DropboxError)) else friendly_error(exc, job.get("message", ""))
         store.set_job(job, status=FAILED, finished_at=now_iso(), message=message[:500])
         try:
@@ -248,7 +248,7 @@ def process_punch_job(store: HitlistStore, settings: Settings, job: dict[str, st
 
 
 def send_pending(store: HitlistStore, settings: Settings, now: datetime | None = None, send=None) -> int:
-    """At 7 AM (or right away after 7): hand each ready punch email to the website, which sends it from the tech's
+    """At 7 AM (or right away after 7): hand each ready deficiency email to the website, which sends it from the tech's
     Outlook and logs it. A ready email from an earlier day is dropped (the next run makes a fresh one)."""
     now = now or datetime.now().astimezone()
     folder = _pending_dir(settings)
@@ -267,11 +267,11 @@ def send_pending(store: HitlistStore, settings: Settings, now: datetime | None =
             continue
         try:
             result = send(p)
-            log.info("Punch email for %s: %s", p["project"], result)
+            log.info("Deficiency email for %s: %s", p["project"], result)
             f.unlink(missing_ok=True)
             n += 1
         except Exception:  # noqa: BLE001 - website unreachable: try again at the next check
-            log.warning("Could not hand the punch email for %s to the website", p.get("project"), exc_info=True)
+            log.warning("Could not hand the deficiency email for %s to the website", p.get("project"), exc_info=True)
     return n
 
 
@@ -289,7 +289,7 @@ def _website_send(settings: Settings):
 
 
 def punch_tick(store: HitlistStore, settings: Settings, now: datetime | None = None) -> int:
-    """Called every queue check. From 5 AM on weekdays: queue the day's punch email checks (once a day).
+    """Called every queue check. From 5 AM on weekdays: queue the day's deficiency email checks (once a day).
     From 7 AM: send what's ready. Returns how many checks were queued."""
     from .punchmail import BUILD_HOUR, SEND_HOUR, runs_today, mode_of
     from .store import project_key
@@ -311,7 +311,7 @@ def punch_tick(store: HitlistStore, settings: Settings, now: datetime | None = N
                 queued += 1
         settings.results_dir.mkdir(parents=True, exist_ok=True)
         state_file.write_text(json.dumps({**state, "queued": today}), encoding="utf-8")
-        log.info("Queued %s punch email check(s)", queued)
+        log.info("Queued %s deficiency email check(s)", queued)
     if now.hour >= SEND_HOUR:
         send_pending(store, settings, now)
     return queued
@@ -423,7 +423,7 @@ def _taken_folders(dbx, projects: list[dict[str, str]], project: dict[str, str])
 
 
 def _save_photos(settings: Settings, number: str, dbx, folder: dict, step=None) -> None:
-    """Punch item photos from the newest deficiency report PDF, for the Deficiencies tab. Never fails the update."""
+    """Deficiency photos from the newest deficiency report PDF, for the Deficiencies tab. Never fails the update."""
     import requests
     from .photos import update_photos
     url = app_url(settings)
@@ -454,11 +454,11 @@ def _save_photos(settings: Settings, number: str, dbx, folder: dict, step=None) 
                             send_pdf)
         log.info("Photos for %s: %s", number, msg)
     except Exception:  # noqa: BLE001
-        log.warning("Could not send the punch list photos for %s", number, exc_info=True)
+        log.warning("Could not send the deficiency list photos for %s", number, exc_info=True)
 
 
 def _save_punch_list(store: HitlistStore, number: str, dbx, folder: dict) -> None:
-    """Record the newest file in the project's Deficiency Reports folder (the last punch list sent)."""
+    """Record the newest file in the project's Deficiency Reports folder (the last deficiency list sent)."""
     from .documents import last_punch_list
     try:
         punch = last_punch_list(dbx, folder)
@@ -485,7 +485,7 @@ def refresh_punch_lists(store: HitlistStore, settings: Settings, dbx=None) -> in
         index = None
         projects = store.rows("Projects")
     except Exception:  # noqa: BLE001
-        log.warning("Could not reach Dropbox for the punch list dates", exc_info=True)
+        log.warning("Could not reach Dropbox for the deficiency list dates", exc_info=True)
         return 0
     checked = 0
     for p in projects:
@@ -513,9 +513,9 @@ def refresh_punch_lists(store: HitlistStore, settings: Settings, dbx=None) -> in
             _save_punch_list(store, key, dbx, folder)
             checked += 1
         except (DocsError, DropboxError) as exc:
-            log.info("Punch list date skipped for %s: %s", key, exc)
+            log.info("Deficiency list date skipped for %s: %s", key, exc)
         except Exception:  # noqa: BLE001
-            log.warning("Punch list date failed for %s", key, exc_info=True)
+            log.warning("Deficiency list date failed for %s", key, exc_info=True)
     return checked
 
 
@@ -869,7 +869,7 @@ def run_forever(store: HitlistStore, settings: Settings, mailer: Mailer) -> None
         try:
             punch_tick(store, settings)
         except Exception:  # noqa: BLE001
-            log.exception("Punch email schedule check failed")
+            log.exception("Deficiency email schedule check failed")
         try:
             while process_next(store, settings, mailer):
                 pass

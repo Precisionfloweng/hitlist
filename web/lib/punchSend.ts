@@ -1,4 +1,4 @@
-// Writing and sending a punch list email (from the project tech's Outlook), its log (Sheet tab PunchEmails) and the
+// Writing and sending a deficiency list email (from the project tech's Outlook), its log (Sheet tab PunchEmails) and the
 // private link in it (/p/<token>: view and download the PDF without signing in, 60 days, "who's viewing" names).
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -66,30 +66,30 @@ export function buildEmail(o: { kind: string; projectName: string; senderName: s
   fixedCount: number; reportDate: string; link: string; attached: boolean; preview: boolean }): Built {
   const today = new Date().toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "2-digit", timeZone: "America/Chicago" });
   const subject = (o.preview ? "[Preview] " : "") + (o.kind === "followup"
-    ? `${o.projectName} - TAB Punch List status check` : `${o.projectName} - TAB Punch List ${today}`);
+    ? `${o.projectName} - TAB Deficiency List status check` : `${o.projectName} - TAB Deficiency List ${today}`);
   const p = (t: string) => `<p style="margin:0 0 12px">${t}</p>`;
   const n = o.open.length;
   const table = (rows: Deficiency[]) => `<table cellpadding="6" cellspacing="0" style="border-collapse:collapse;margin:0 0 14px;font-size:14px">` +
     `<tr style="background:#1f4e79;color:#fff"><th align="left">No.</th><th align="left">Equipment</th><th align="left">Deficiency</th><th align="left">Assigned</th></tr>` +
     rows.map((d, i) => `<tr style="background:${i % 2 ? "#f3f6fa" : "#fff"}"><td>${esc(d.number)}</td><td>${esc(d.equipment)}</td>` +
       `<td>${esc(d.text)}</td><td>${esc(d.role)}</td></tr>`).join("") + `</table>`;
-  const link = `<p style="margin:0 0 14px"><a href="${o.link}" style="color:#1f4e79;font-weight:bold">View or download the punch list</a>` +
+  const link = `<p style="margin:0 0 14px"><a href="${o.link}" style="color:#1f4e79;font-weight:bold">View or download the deficiency list</a>` +
     (o.attached ? " (also attached)" : " (it's too large to attach, so it's at this link)") + `</p>`;
   let body = o.preview ? `<p style="margin:0 0 14px;padding:8px 10px;background:#fff8e6;border:1px solid #e0b34a">` +
     `<b>Preview.</b> This is what the project's contacts would get. Only you received this copy.</p>` : "";
   body += p("Hi all,");
   if (o.kind === "followup") {
-    body += p(`Following up on the TAB punch list for <b>${esc(o.projectName)}</b>${o.reportDate ? ` (latest list ${esc(o.reportDate)})` : ""}. ` +
+    body += p(`Following up on the TAB deficiency list for <b>${esc(o.projectName)}</b>${o.reportDate ? ` (latest list ${esc(o.reportDate)})` : ""}. ` +
       `${n} item${n === 1 ? " is" : "s are"} still open. Could you let us know where ${n === 1 ? "it stands" : "these stand"}?` +
       (o.fixedCount ? ` (${o.fixedCount} you marked fixed ${o.fixedCount === 1 ? "is" : "are"} waiting on our retest.)` : ""));
   } else {
     const m = o.newItems.length;
-    body += p(`Attached is the updated TAB punch list for <b>${esc(o.projectName)}</b>. There ${n === 1 ? "is 1 open item" : `are ${n} open items`}` +
+    body += p(`Attached is the updated TAB deficiency list for <b>${esc(o.projectName)}</b>. There ${n === 1 ? "is 1 open item" : `are ${n} open items`}` +
       (m && m < n ? `, ${m} of them new since our last list:` : m ? ":" : "."));
     if (m) body += table(o.newItems.slice(0, 40)) + (m > 40 ? p(`…and ${m - 40} more in the attached list.`) : "");
   }
   body += link;
-  body += p("Please reply to this email with the status of each item, or mark them on the punch list online.");
+  body += p("Please reply to this email with the status of each item, or mark them on the deficiency list online.");
   body += `<p style="margin:0">Thank you,<br>${esc(o.senderName)}<br>Precision Flow Engineering</p>`;
   return { subject, html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1c2430;line-height:1.45">${body}</div>` };
 }
@@ -97,7 +97,7 @@ export function buildEmail(o: { kind: string; projectName: string; senderName: s
 export type SendInput = { project: string; kind: "new" | "followup"; itemIds: string[]; newIds: string[]; reportId?: string;
   origin: string; previewTo?: string };
 
-/** Send (or preview) a punch email. Returns what happened; every real send, failed or not, is logged. */
+/** Send (or preview) a deficiency email. Returns what happened; every real send, failed or not, is logged. */
 export async function sendPunchEmail(i: SendInput): Promise<{ status: "sent" | "failed"; message: string; id: string }> {
   const id = new Date().toISOString().replace(/\D/g, "").slice(0, 14) + Math.floor(Math.random() * 1000);
   const log = async (status: string, message: string, extra: Record<string, unknown> = {}) => {
@@ -121,10 +121,10 @@ export async function sendPunchEmail(i: SendInput): Promise<{ status: "sent" | "
   if (!i.previewTo && !to.length) return fail("No contacts marked on list as To on the Contacts tab");
   const reports = await reportIndex(i.project);
   const report: ReportPdf | null = reports.find((r) => r.id === i.reportId) ?? reports[0] ?? null;
-  if (!report) return fail("There's no punch list report for this project yet");
+  if (!report) return fail("There's no deficiency list report for this project yet");
   const stream = await loadReportPdf(i.project, report.id);
   const pdf = stream ? Buffer.from(await new Response(stream).arrayBuffer()) : null;
-  if (!pdf) return fail("Couldn't load the punch list PDF");
+  if (!pdf) return fail("Couldn't load the deficiency list PDF");
 
   const results = await loadResults(i.project, { all: true });
   const ids = new Set(i.itemIds.map(norm));

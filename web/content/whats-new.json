@@ -2,32 +2,38 @@
  {
   "date": "2026-12-17",
   "audience": "all",
-  "title": "Automatic punch list emails (switched off to start)",
-  "text": "Hitlist can email the punch list to each project's contacts from the tech's Outlook, Mondays at 7 AM when there are new items, with follow-ups. The Contacts tab shows the log, who viewed it, and Send me a preview. Nothing goes to customers until an admin switches it on."
+  "title": "\"Punch list\" is now \"deficiency list\"",
+  "text": "Hitlist now says deficiency list, deficiency emails and deficiencies everywhere (buttons, Help, emails and the Monday email) instead of punch list, punch emails and punch items."
  },
  {
   "date": "2026-12-17",
   "audience": "all",
-  "title": "Connect your Outlook for punch list emails",
-  "text": "New My account page (top menu): connect your work Outlook once so the punch list emails for your projects go to customers from you. Each project's Contacts tab shows the Punch emails setting (Weekly, Daily, Follow-ups only or Off)."
+  "title": "Automatic deficiency list emails (switched off to start)",
+  "text": "Hitlist can email the deficiency list to each project's contacts from the tech's Outlook, Mondays at 7 AM when there are new items, with follow-ups. The Contacts tab shows the log, who viewed it, and Send me a preview. Nothing goes to customers until an admin switches it on."
  },
  {
   "date": "2026-12-17",
   "audience": "all",
-  "title": "Download the punch list PDF",
-  "text": "The Deficiencies tab has a Download the punch list (PDF) button with the latest deficiency report (the original from BuildingStart). Customers can use it too."
+  "title": "Connect your Outlook for deficiency list emails",
+  "text": "New My account page (top menu): connect your work Outlook once so the deficiency list emails for your projects go to customers from you. Each project's Contacts tab shows the Deficiency emails setting (Weekly, Daily, Follow-ups only or Off)."
  },
  {
   "date": "2026-12-17",
   "audience": "all",
-  "title": "Build the punch list report from Hitlist",
-  "text": "The Deficiencies tab has a Build the punch list report button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
+  "title": "Download the deficiency list PDF",
+  "text": "The Deficiencies tab has a Download the deficiency list (PDF) button with the latest deficiency report (the original from BuildingStart). Customers can use it too."
  },
  {
   "date": "2026-12-17",
   "audience": "all",
-  "title": "Photos on the punch list",
-  "text": "Punch items on the Deficiencies tab now show the photos from the latest deficiency report saved in the project's Dropbox Deficiency Reports folder. Tap one to see it full size; customers see them too."
+  "title": "Build the deficiency list report from Hitlist",
+  "text": "The Deficiencies tab has a Build the deficiency list report button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
+ },
+ {
+  "date": "2026-12-17",
+  "audience": "all",
+  "title": "Photos on the deficiency list",
+  "text": "Deficiencies on the Deficiencies tab now show the photos from the latest deficiency report saved in the project's Dropbox Deficiency Reports folder. Tap one to see it full size; customers see them too."
  },
  {
   "date": "2026-12-17",
@@ -38,20 +44,20 @@
  {
   "date": "2026-12-17",
   "audience": "all",
-  "title": "Edit or delete your punch list notes",
+  "title": "Edit or delete your deficiency list notes",
   "text": "On the Deficiencies tab, your own notes now have Edit and Delete. Edited notes show (edited); deleted ones show Note removed."
  },
  {
   "date": "2026-12-16",
   "audience": "all",
-  "title": "Customers can answer the punch list",
+  "title": "Customers can answer the deficiency list",
   "text": "The Deficiencies tab has Response and Notes columns: customers mark each item (e.g. Fixed – ready for retest) and add notes, PFE replies, and a notice shows who updated it. The Monday email counts items ready for retest."
  },
  {
   "date": "2026-12-16",
   "audience": "admins",
   "title": "Company on customer accounts",
-  "text": "Admin → Users has a Company box under each customer's name, used in punch list notices (\"Jon Smith with ABC Mechanical\")."
+  "text": "Admin → Users has a Company box under each customer's name, used in deficiency list notices (\"Jon Smith with ABC Mechanical\")."
  },
  {
   "date": "2026-12-16",
@@ -98,14 +104,14 @@
  {
   "date": "2026-10-28",
   "audience": "admins",
-  "title": "Customers can open punch items",
-  "text": "On the customer's Equipment checklist, tapping a unit's red open-items pill now shows those punch items (number, text, priority, who it's assigned to), including items on its fans, coils and grilles."
+  "title": "Customers can open deficiencies",
+  "text": "On the customer's Equipment checklist, tapping a unit's red open-items pill now shows those deficiencies (number, text, priority, who it's assigned to), including items on its fans, coils and grilles."
  },
  {
   "date": "2026-10-28",
   "audience": "admins",
   "title": "Customer view: same % as yours",
-  "text": "Customers' equipment cards now show the same % complete as the staff cards. Their summary shows Last updated and Last punch list sent instead of Units done and Overall complete."
+  "text": "Customers' equipment cards now show the same % complete as the staff cards. Their summary shows Last updated and Last deficiency list sent instead of Units done and Overall complete."
  },
  {
   "date": "2026-10-27",
@@ -147,7 +153,7 @@
   "date": "2026-10-22",
   "audience": "admins",
   "title": "Simpler view for customers",
-  "text": "Customers now see only the main units on the Equipment checklist, each Done, In progress or Not started (counting its sub-items), with any open punch items, and a note that it updates when the tech syncs."
+  "text": "Customers now see only the main units on the Equipment checklist, each Done, In progress or Not started (counting its sub-items), with any open deficiencies, and a note that it updates when the tech syncs."
  },
  {
   "date": "2026-10-22",
@@ -236,8 +242,8 @@
  {
   "date": "2026-10-04",
   "audience": "all",
-  "title": "Search the Documents reads punch lists",
-  "text": "Search the Documents now reads the Deficiency Reports folder (every punch list sent) instead of TAB Plan, so you can ask things like when an item was first reported."
+  "title": "Search the Documents reads deficiency lists",
+  "text": "Search the Documents now reads the Deficiency Reports folder (every deficiency list sent) instead of TAB Plan, so you can ask things like when an item was first reported."
  },
  {
   "date": "2026-10-04",
@@ -356,8 +362,8 @@
  {
   "date": "2026-10-03",
   "audience": "all",
-  "title": "Last punch list sent",
-  "text": "Hitlist shows when each project's last punch list went out, from the newest file in its Dropbox Deficiency Reports folder: on the Overview and in the Monday email."
+  "title": "Last deficiency list sent",
+  "text": "Hitlist shows when each project's last deficiency list went out, from the newest file in its Dropbox Deficiency Reports folder: on the Overview and in the Monday email."
  },
  {
   "date": "2026-10-03",

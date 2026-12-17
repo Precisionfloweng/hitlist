@@ -18,7 +18,7 @@ export type Project = {
   dropboxPath: string; docsUpdated: string; docsStatus: string;
   punchSent: string; punchFile: string;   // newest file in the Dropbox Deficiency Reports folder
   valuesUpdated: string; valuesStatus: string;   // BuildingStart values sent for Search the Documents
-  punchEmails: "weekly" | "daily" | "followups" | "off";   // automatic punch emails (blank = weekly)
+  punchEmails: "weekly" | "daily" | "followups" | "off";   // automatic deficiency emails (blank = weekly)
 };
 
 /** The latest refresh request for a project, as the Refresh button shows it. */

@@ -1,9 +1,9 @@
-"""Automatic punch list emails: which projects get one, when, and what kind.
+"""Automatic deficiency list emails: which projects get one, when, and what kind.
 
 Weekly (default): Mondays, when there are new Open/Recheck items since the last email. Daily: weekdays, same rule.
 Follow-up (Mondays, any mode but Off): nothing new, items still open, 14+ days since the last email, no customer
 response in the last 7 days, and at least one open item the customer hasn't marked Fixed; at most 4 in a row, then
-the Monday email flags it for a phone call instead. Never more than one punch email per project per day.
+the Monday email flags it for a phone call instead. Never more than one deficiency email per project per day.
 The worker syncs and decides at about 5 AM; the website sends the email (from the tech's Outlook) at 7 AM."""
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def decide(mode: str, day: date, current: set[str], fixed: set[str], log: list[d
     sent = sorted((r for r in log if r.get("status") == "sent" and r.get("kind") in ("new", "followup")),
                   key=lambda r: r.get("sent_at", ""))
     if any(_day(r.get("sent_at", "")) == day for r in sent):
-        return Decision(None, "a punch email already went out today")
+        return Decision(None, "a deficiency email already went out today")
     if not current:
         return Decision(None, "no Open or Recheck items")
     last = sent[-1] if sent else None
@@ -69,7 +69,7 @@ def decide(mode: str, day: date, current: set[str], fixed: set[str], log: list[d
         return Decision(None, "nothing has been sent yet to follow up on")
     last_day = _day(last.get("sent_at", "")) or day
     if (day - last_day).days < FOLLOWUP_DAYS:
-        return Decision(None, f"last punch email {(day - last_day).days} days ago")
+        return Decision(None, f"last deficiency email {(day - last_day).days} days ago")
     if customer_active:
         return Decision(None, "the customer responded in the last week")
     if not (current - fixed):

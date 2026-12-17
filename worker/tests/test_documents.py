@@ -228,8 +228,8 @@ def test_refresh_punch_lists_links_projects_and_feeds_the_monday_email(tmp_path)
     mail = Mailer("app@example.com", "")
     send_weekly_summary(store, st, mail, now=datetime(2026, 10, 5, 12, tzinfo=timezone.utc), dry_run=True, whats_new=[])
     msg = next(m for m in mail.sent if m["To"] == "tech@example.com")
-    assert "Last punch list" in msg.get_body(("html",)).get_content()
-    assert "Last punch list: 7 days ago" in msg.get_body(("plain",)).get_content()
+    assert "Last deficiency list" in msg.get_body(("html",)).get_content()
+    assert "Last deficiency list: 7 days ago" in msg.get_body(("plain",)).get_content()
 
 
 def test_job_folder_with_a_folder_per_site():

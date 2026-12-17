@@ -8,7 +8,7 @@ export const SCHEMA = {
     "open_deficiencies", "open_high", "gap_flags", "project_id",
     // Dropbox project folder and document index (written by the server; dropbox_path can be pasted on AI Tools)
     "dropbox_id", "dropbox_path", "docs_updated", "docs_status",
-    // newest file in the project's Dropbox "Deficiency Reports" folder = last punch list sent (server)
+    // newest file in the project's Dropbox "Deficiency Reports" folder = last deficiency list sent (server)
     "punch_sent", "punch_file",
     // BuildingStart values sent for Search the Documents (server): date, and "ok: N units, N values" or the problem
     "values_updated", "values_status",
@@ -16,13 +16,13 @@ export const SCHEMA = {
     "last_sync_by",
     // overall % complete by work per unit (lib/completion.ts); written by the server, and here when weights change
     "complete_pct",
-    // automatic punch emails for this project: weekly (blank = weekly) | daily | followups | off
+    // automatic deficiency emails for this project: weekly (blank = weekly) | daily | followups | off
     "punch_emails"],
   // projects: for role "customer", the project keys they may see (" | " separated)
   // last_seen: date (Central) the person last opened the app, updated at most once a day.
   Users: ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],
-  // customers' punch list responses and everyone's notes on punch items; one row per change (same columns as the worker)
-  // punch list emails sent by Hitlist (same columns as the worker); status sent | failed | would_send | flag
+  // customers' deficiency list responses and everyone's notes on deficiencies; one row per change (same columns as the worker)
+  // deficiency list emails sent by Hitlist (same columns as the worker); status sent | failed | would_send | flag
   PunchEmails: ["project_number", "id", "kind", "status", "sent_at", "sender", "to", "cc", "item_ids", "new_ids", "items", "report_id", "report_name", "message", "views", "viewed_by", "last_viewed"],
   PunchActivity: ["project_number", "item_key", "kind", "value", "by_email", "by_name", "by_company", "by_role", "at"],
   Rules: ["type_key", "type_name", "export_sheet", "sheet_confirmed", "parent_types",

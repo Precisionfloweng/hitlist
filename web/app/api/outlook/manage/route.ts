@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     } else if (action === "test-mine") {
       await sendAs(user.email, [user.email], "Hitlist test email",
         wrapEmail(`<p style="margin:0 0 12px">This is a test from PFE Hitlist.</p>` +
-          `<p style="margin:0">It came from your own Outlook, the way your punch list emails will.</p>`, true));
+          `<p style="margin:0">It came from your own Outlook, the way your deficiency list emails will.</p>`, true));
       return NextResponse.json({ ok: true, sent: "outlook" });
     } else if (action === "test") {
       const how = await sendMail(user.email, "Hitlist test email",

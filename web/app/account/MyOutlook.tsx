@@ -3,7 +3,7 @@ import { useState } from "react";
 
 type Conn = { mailbox: string; name: string; connected_at: string } | null;
 
-/** Connect my Outlook (any tech or admin): punch list emails for your projects go out from your own address. */
+/** Connect my Outlook (any tech or admin): deficiency list emails for your projects go out from your own address. */
 export default function MyOutlook({ configured, mine, notice }: { configured: boolean; mine: Conn; notice: string }) {
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
@@ -17,7 +17,7 @@ export default function MyOutlook({ configured, mine, notice }: { configured: bo
     else window.location.href = "/account?outlook=disconnected#email";
   }
   const notices: Record<string, [string, boolean]> = {
-    connected: ["Your Outlook is connected. Punch list emails for your projects will come from you.", true],
+    connected: ["Your Outlook is connected. Deficiency list emails for your projects will come from you.", true],
     disconnected: ["Your Outlook is disconnected.", true],
     "needs-admin": ["Microsoft says an admin has to approve Hitlist first. Ask Rick.", false],
     cancelled: ["Microsoft sign-in was cancelled. Nothing changed.", false],
@@ -30,22 +30,22 @@ export default function MyOutlook({ configured, mine, notice }: { configured: bo
     : notices[notice];
   return (
     <div className="card" id="email" style={{ marginTop: 16 }}>
-      <h2 style={{ marginTop: 0 }}>Punch list emails from your Outlook</h2>
+      <h2 style={{ marginTop: 0 }}>Deficiency list emails from your Outlook</h2>
       {n && <p className={n[1] ? "pill ok" : "error"} style={{ display: "inline-block", marginTop: 0 }}>{n[0]}</p>}
       {!configured ? <p className="muted">Outlook isn&apos;t set up for Hitlist yet.</p> : mine ? (
         <>
           <p style={{ margin: "0 0 10px" }}>
             <span className="pill ok">Connected</span> <b>{mine.name || mine.mailbox}</b> ({mine.mailbox}), since {new Date(mine.connected_at).toLocaleDateString()}.
           </p>
-          <p className="muted" style={{ margin: "0 0 10px" }}>Punch list emails for your projects go to the customer from your address, replies come back to you, and a copy lands in your Sent Items. Hitlist can only send as you; it can&apos;t read your mail.</p>
+          <p className="muted" style={{ margin: "0 0 10px" }}>Deficiency list emails for your projects go to the customer from your address, replies come back to you, and a copy lands in your Sent Items. Hitlist can only send as you; it can&apos;t read your mail.</p>
           <div className="row" style={{ gap: 8 }}>
             <button disabled={!!busy} onClick={() => act("test-mine")}>{busy === "test-mine" ? "Sending…" : "Send me a test email"}</button>
-            <button disabled={!!busy} onClick={() => { if (confirm("Disconnect your Outlook? Punch list emails for your projects will stop until you connect again.")) act("disconnect"); }}>Disconnect</button>
+            <button disabled={!!busy} onClick={() => { if (confirm("Disconnect your Outlook? Deficiency list emails for your projects will stop until you connect again.")) act("disconnect"); }}>Disconnect</button>
           </div>
         </>
       ) : (
         <>
-          <p style={{ margin: "0 0 10px" }}>Connect your work Outlook once, so the punch list emails for your projects go to the customer from <b>you</b>: your name and address, replies to you, a copy in your Sent Items.</p>
+          <p style={{ margin: "0 0 10px" }}>Connect your work Outlook once, so the deficiency list emails for your projects go to the customer from <b>you</b>: your name and address, replies to you, a copy in your Sent Items.</p>
           <p className="muted" style={{ margin: "0 0 10px" }}>Microsoft will ask you to sign in and to let Hitlist <i>send mail as you</i>. It also says &quot;This application is not published by Microsoft&quot;; that&apos;s normal for an app a company makes for itself.</p>
           <a className="btn primary" href="/api/outlook/start?next=/account" style={{ display: "inline-block", textDecoration: "none" }}>Connect my Outlook</a>
         </>

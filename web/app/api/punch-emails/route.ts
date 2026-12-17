@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { canEdit, canSee, currentUser } from "@/lib/auth";
 import { PUNCH_MODES, setPunchMode, type PunchMode } from "@/lib/punchEmail";
 
-/** A project's automatic punch email setting (Contacts tab). Techs and admins. */
+/** A project's automatic deficiency email setting (Contacts tab). Techs and admins. */
 export async function POST(req: Request) {
   const user = await currentUser();
   const { project, mode } = (await req.json().catch(() => ({}))) as { project?: string; mode?: string };

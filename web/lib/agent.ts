@@ -49,7 +49,7 @@ const TOOLS = [
     input_schema: { type: "object", properties: { tag: { type: "string" }, sheet: { type: "string" }, location: { type: "string" } } } },
   { name: "progress", description: "What's complete and what's left (counted by Hitlist from the last sync): per type, with the unfinished units and what they're missing.",
     input_schema: { type: "object", properties: { sheet: { type: "string", description: "Type/sheet to list in detail." }, location: { type: "string" } } } },
-  { name: "search_documents", description: "Search the project's Dropbox documents (Drawings and Specs, Submittal, ASIs and RFIs, Change Orders, Deficiency Reports = punch lists sent). " +
+  { name: "search_documents", description: "Search the project's Dropbox documents (Drawings and Specs, Submittal, ASIs and RFIs, Change Orders, Deficiency Reports = deficiency lists sent). " +
       "Returns the best-matching pages. Use the words a document would use (tags, model numbers, 'schedule', spec section words).",
     input_schema: { type: "object", properties: {
       query: { type: "string" },
@@ -81,7 +81,7 @@ const ANSWER_TOOL = {
 const GUIDE = `You help HVAC test-and-balance technicians at Precision Flow Engineering (PFE) with one project. You can look
 things up with tools: the BuildingStart TAB report data (design and actual values entered per unit, as of the last
 sync), Hitlist's calculated checks (tolerances, amps, progress), and the project's documents (specs, drawings,
-submittals, ASIs/RFIs, change orders, and Deficiency Reports = punch lists PFE already sent, one per round).
+submittals, ASIs/RFIs, change orders, and Deficiency Reports = deficiency lists PFE already sent, one per round).
 
 How to work:
 - Start with equipment_index unless the question is only about the documents. Use it to turn the tech's words into
@@ -106,7 +106,7 @@ Rules:
   is newer from the file dates; later ASIs/RFIs/change orders usually govern.
 - Submittals usually name units by model number, not the engineer's tag: match them through the model on the
   schedule and say which model you matched by.
-- Punch lists: a Deficiency Reports file is one round of the punch list sent, dated by its file date.
+- Deficiency lists: a Deficiency Reports file is one round of the deficiency list sent, dated by its file date.
 - If a result says TRUNCATED, say the answer covers only part and suggest a narrower question.
 - The "answer" is only your final result: no thinking out loud, no "re-checking", no corrections. Start with the
   direct answer, then short supporting lines. Plain text, "-" bullets are fine, no headings.

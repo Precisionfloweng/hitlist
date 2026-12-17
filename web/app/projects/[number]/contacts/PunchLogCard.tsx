@@ -5,9 +5,9 @@ type Row = { id: string; kind: string; status: string; sentAt: string; to: strin
   message: string; views: number; viewedBy: string[]; lastViewed: string; reportName: string };
 
 const when = (iso: string) => (iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) : "");
-const KIND: Record<string, string> = { new: "Punch list", followup: "Follow-up" };
+const KIND: Record<string, string> = { new: "Deficiency list", followup: "Follow-up" };
 
-/** Punch emails sent for this project (and, while switched off, what would have gone), plus "Send me a preview". */
+/** Deficiency emails sent for this project (and, while switched off, what would have gone), plus "Send me a preview". */
 export default function PunchLogCard({ project, rows, canEdit }: { project: string; rows: Row[]; canEdit: boolean }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
@@ -21,7 +21,7 @@ export default function PunchLogCard({ project, rows, canEdit }: { project: stri
   return (
     <div className="card punch-log">
       <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <b>Punch emails sent</b>
+        <b>Deficiency emails sent</b>
         <span style={{ flex: 1 }} />
         {canEdit && <button disabled={busy} onClick={preview}>{busy ? "Sending…" : "Send me a preview"}</button>}
       </div>
