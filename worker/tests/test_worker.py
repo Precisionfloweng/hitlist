@@ -698,3 +698,17 @@ def test_report_name_drops_characters_windows_does_not_allow():
     from datetime import date
     from hitlist.punchreport import report_name
     assert report_name('Job: "A/B" Site.', date(2026, 1, 5)) == "Job AB Site TAB Deficiency Report 01-05-26.pdf"
+
+
+def test_dropbox_retries_when_the_connection_drops(monkeypatch):
+    import requests
+    from hitlist import dropbox as d
+    monkeypatch.setattr(d.time, "sleep", lambda s: None)
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise requests.ConnectionError("An existing connection was forcibly closed by the remote host")
+        return "ok"
+    assert d._with_retries(flaky) == "ok" and len(calls) == 3

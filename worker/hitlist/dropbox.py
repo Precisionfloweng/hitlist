@@ -44,6 +44,17 @@ def exchange_code(app_key: str, app_secret: str, code: str, session=None) -> str
     return token
 
 
+def _with_retries(call, tries: int = 4):
+    """Run a request again when the connection drops (Windows error 10054, timeouts): up to 4 tries, 2/4/8 s apart."""
+    for n in range(tries):
+        try:
+            return call()
+        except (requests.ConnectionError, requests.Timeout):
+            if n == tries - 1:
+                raise
+            time.sleep(2 ** (n + 1))
+
+
 class Dropbox:
     def __init__(self, app_key: str, app_secret: str, refresh_token: str, session=None) -> None:
         if not (app_key and app_secret and refresh_token):
@@ -56,8 +67,8 @@ class Dropbox:
 
     def _token(self) -> str:
         if not self._access or time.time() > self._expires - 60:
-            r = self.s.post(TOKEN_URL, data={"grant_type": "refresh_token", "refresh_token": self.refresh_token},
-                            auth=(self.app_key, self.app_secret), timeout=30)
+            r = _with_retries(lambda: self.s.post(TOKEN_URL, data={"grant_type": "refresh_token", "refresh_token": self.refresh_token},
+                                                  auth=(self.app_key, self.app_secret), timeout=30))
             if r.status_code != 200:
                 raise DropboxError(f"Dropbox sign-in failed ({r.status_code}): {r.text[:200]}")
             data = r.json()
@@ -71,8 +82,8 @@ class Dropbox:
             headers["Content-Type"] = "application/json"
         if team_root and self.path_root:
             headers["Dropbox-API-Path-Root"] = json.dumps(self.path_root)
-        r = self.s.post(f"{API}/{endpoint}", headers=headers,
-                        data=json.dumps(body) if body is not None else None, timeout=60)
+        r = _with_retries(lambda: self.s.post(f"{API}/{endpoint}", headers=headers,
+                                              data=json.dumps(body) if body is not None else None, timeout=60))
         if r.status_code != 200:
             raise DropboxError(f"Dropbox {endpoint} failed ({r.status_code}): {r.text[:300]}")
         return r.json()
@@ -134,6 +145,8 @@ class Dropbox:
         try:
             return self._post("files/create_folder_v2", {"path": path, "autorename": False})["metadata"]
         except DropboxError as e:
+            if "conflict" in str(e):             # already there (e.g. made by a try whose answer got lost)
+                return self.metadata(path)
             if "missing_scope" in str(e) or "files.content.write" in str(e):
                 raise DropboxError("Hitlist isn't allowed to add to Dropbox yet. Tick files.content.write in the Dropbox app "
                                    "and run: python -m hitlist dropbox-setup --relink") from e
@@ -146,7 +159,7 @@ class Dropbox:
                                                  ensure_ascii=True)}
         if self.path_root:
             headers["Dropbox-API-Path-Root"] = json.dumps(self.path_root)
-        r = self.s.post(CONTENT + "/files/upload", headers=headers, data=data, timeout=300)
+        r = _with_retries(lambda: self.s.post(CONTENT + "/files/upload", headers=headers, data=data, timeout=300))
         if r.status_code != 200:
             if "missing_scope" in r.text:
                 raise DropboxError("Hitlist isn't allowed to add to Dropbox yet. Tick files.content.write in the Dropbox app "
