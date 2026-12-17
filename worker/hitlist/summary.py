@@ -182,6 +182,10 @@ def punch_notes(store: HitlistStore, now: datetime | None = None) -> dict[str, l
             out[r["project_number"]].append(f"Deficiency email NOT sent: {r.get('message', '')}")
         elif st == "flag":
             out[r["project_number"]].append(f"{r.get('message', '')}: give the customer a call")
+    # what's lined up next (from each project's last sync)
+    for p in store.rows("Projects"):
+        if (p.get("punch_due") or "").strip():
+            out[project_key(p)].append(p["punch_due"].strip())
     # the last two emails sent, both never opened (and at least 2 days old)
     by_project: dict[str, list[dict[str, str]]] = defaultdict(list)
     for r in rows:

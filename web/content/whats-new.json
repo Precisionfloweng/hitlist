@@ -2,6 +2,12 @@
  {
   "date": "2026-12-17",
   "audience": "all",
+  "title": "Your syncs decide when deficiency emails go",
+  "text": "The server no longer syncs projects on Mondays for deficiency emails. Your syncs line up the next email (shown on the Contacts tab); that morning only the projects that are due get their report built and sent at 7 AM."
+ },
+ {
+  "date": "2026-12-17",
+  "audience": "all",
   "title": "\"Punch list\" is now \"deficiency list\"",
   "text": "Hitlist now says deficiency list, deficiency emails and deficiencies everywhere (buttons, Help, emails and the Monday email) instead of punch list, punch emails and punch items."
  },

@@ -27,7 +27,9 @@ SCHEMA: dict[str, list[str]] = {
                  # overall % complete by work per unit (hitlist/completion.py); the website updates it when weights change
                  "complete_pct",
                  # automatic deficiency emails for this project: weekly (blank = weekly) | daily | followups | off
-                 "punch_emails"],
+                 "punch_emails",
+                 # what the next automatic deficiency email will be, worked out after each sync (blank = none due)
+                 "punch_due"],
     # projects: for role "customer", the project keys they may see (" | " separated)
     "Users": ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],
     # customers' deficiency list responses and everyone's notes on deficiencies (website, Deficiency list tab); one row per change

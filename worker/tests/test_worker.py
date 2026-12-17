@@ -755,53 +755,75 @@ def test_punch_email_decisions():
     assert decide("off", mon, {"1"}, set(), [], False).kind is None
 
 
-def test_punch_job_only_notes_what_would_go_while_switched_off(tmp_path, sample_export):
-    from datetime import datetime, timezone
-    from hitlist.runner import process_punch_job
+def _synced(tmp_path, sample_export, live=False):
+    """A store where a tech has synced 99-001 (Open items 1 and 3), and the settings."""
     store, s = make_store(), _report_settings(tmp_path)
-    store.request_refresh("99-001", "server", kind="punch")
-    job = store.next_job()
-    monday = datetime(2026, 12, 21, 5, 10, tzinfo=timezone.utc)
-    process_punch_job(store, s, job, lambda n: sample_export, now=monday,
-                      report_fn=lambda *a: (_ for _ in ()).throw(AssertionError("no report while off")))
-    rows = store.rows("PunchEmails")
-    assert len(rows) == 1 and rows[0]["status"] == "would_send" and rows[0]["kind"] == "new"
-    assert rows[0]["item_ids"] == "1,3" and rows[0]["new_ids"] == "1,3"
-
-
-def test_punch_job_builds_the_report_and_sends_after_7(tmp_path, sample_export):
-    from datetime import datetime, timezone
-    from hitlist.runner import process_punch_job
-    store, s = make_store(), _report_settings(tmp_path)
-    store.append("Settings", [{"setting": "punch_emails_live", "value": "on"}])
+    if live:
+        store.append("Settings", [{"setting": "punch_emails_live", "value": "on"}])
     store.update_project("99-001", dropbox_id="id:job")
-    store.request_refresh("99-001", "server", kind="punch")
-    job = store.next_job()
+    store.request_refresh("99-001", "tech@example.com")
+    process_next(store, s, Mailer("app@example.com", ""), export_fn=lambda n: sample_export)
+    return store, s
+
+
+def test_a_sync_notes_the_next_deficiency_email(tmp_path, sample_export):
+    store, s = _synced(tmp_path, sample_export)
+    due = store.project("99-001")["punch_due"]
+    assert due.startswith("Deficiency email due Mon") and "2 new items" in due
+
+
+def test_switched_off_the_morning_check_only_notes_what_would_go(tmp_path, sample_export):
+    from hitlist.runner import punch_tick
+    store, s = _synced(tmp_path, sample_export)
+    monday = datetime(2026, 12, 21, 5, 1).astimezone()
+    assert punch_tick(store, s, monday) == 0                  # nothing queued: no BuildingStart work at all
+    rows = store.rows("PunchEmails")
+    assert len(rows) == 1 and rows[0]["status"] == "would_send" and rows[0]["new_ids"] == "1,3"
+    assert punch_tick(store, s, monday) == 0 and len(store.rows("PunchEmails")) == 1     # once a day
+    tuesday = datetime(2026, 12, 22, 5, 1).astimezone()
+    assert punch_tick(store, s, tuesday) == 0 and len(store.rows("PunchEmails")) == 1    # weekly: Mondays only
+
+
+def test_switched_on_due_projects_get_the_report_and_the_email(tmp_path, sample_export):
+    from hitlist.runner import process_punch_job, punch_tick
+    store, s = _synced(tmp_path, sample_export, live=True)
+    store.append("Projects", [{"project_number": "99-002", "name": "Never Synced", "tech": "Taylor", "status": "active"}])
+    monday = datetime(2026, 12, 21, 5, 1).astimezone()
+    assert punch_tick(store, s, monday) == 1                  # only the synced project with something due
+    job = next(j for j in store.rows("Queue") if j.get("kind") == "punch")
+    assert job["project_number"] == "99-001"
 
     def report_fn(number, name, step, out_dir):
         out_dir.mkdir(parents=True, exist_ok=True)
         _report_pdf(out_dir / "r.pdf", [[("0001", 0), ("0003", 0)]])
         return out_dir / "r.pdf"
     sent = []
-    late = datetime(2026, 12, 21, 7, 30).astimezone()
-    process_punch_job(store, s, job, lambda n: sample_export, report_fn=report_fn, dbx=_FakeDbx(), now=late,
+    process_punch_job(store, s, job, report_fn=report_fn, dbx=_FakeDbx(), now=datetime(2026, 12, 21, 7, 30).astimezone(),
                       send=lambda p: sent.append(p) or "sent")
-    assert len(sent) == 1 and sent[0]["kind"] == "new" and sent[0]["item_ids"] == "1,3"
+    assert len(sent) == 1 and sent[0]["kind"] == "new" and sent[0]["item_ids"] == "1,3" and sent[0]["new_ids"] == "1,3"
     done = next(j for j in store.rows("Queue") if j.get("kind") == "punch")
     assert done["status"] == "done" and "sent" in done["message"]
-    assert not list((s.results_dir / "punch_pending").glob("*.json"))
 
 
-def test_punch_tick_queues_mondays_once(tmp_path):
-    from datetime import datetime
-    from hitlist.runner import punch_tick
-    store, s = make_store(), settings(tmp_path)
-    store.update_project("99-001", last_sync="2026-12-18T10:00:00+00:00")
-    early = datetime(2026, 12, 21, 4, 59).astimezone()
-    assert punch_tick(store, s, early) == 0
-    five = datetime(2026, 12, 21, 5, 1).astimezone()
-    assert punch_tick(store, s, five) == 1 and punch_tick(store, s, five) == 0     # once a day
-    assert punch_tick(store, s, datetime(2026, 12, 22, 5, 1).astimezone()) == 0  # weekly: not on Tuesday
+def test_the_report_is_the_current_list(tmp_path, sample_export):
+    """Items closed in BuildingStart after the tech's sync: the report decides; nothing new left = no email."""
+    from hitlist.runner import process_punch_job
+    store, s = _synced(tmp_path, sample_export, live=True)
+    store.append("PunchEmails", [{"project_number": "99-001", "id": "x", "kind": "new", "status": "sent",
+                                  "sent_at": "2026-12-18T13:00:00+00:00", "item_ids": "1"}])
+    store.request_refresh("99-001", "server", kind="punch")
+    job = next(j for j in store.rows("Queue") if j.get("kind") == "punch")
+
+    def report_fn(number, name, step, out_dir):              # item 3 was closed after the sync
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _report_pdf(out_dir / "r.pdf", [[("0001", 0)]])
+        return out_dir / "r.pdf"
+    sent = []
+    process_punch_job(store, s, job, report_fn=report_fn, dbx=_FakeDbx(), now=datetime(2026, 12, 21, 7, 30).astimezone(),
+                      send=lambda p: sent.append(p) or "sent")
+    assert not sent
+    done = next(j for j in store.rows("Queue") if j.get("kind") == "punch")
+    assert done["status"] == "done" and "No deficiency email after all" in done["message"]
 
 
 def test_monday_email_lists_punch_emails(tmp_path):

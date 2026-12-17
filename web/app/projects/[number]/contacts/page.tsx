@@ -30,7 +30,7 @@ export default async function ContactsPage({ params }: { params: Promise<{ numbe
         <ProjectHeader user={{ customer: false, canSync: canEdit(user) }} project={p} tab="contacts"
           missingRequired={results?.summary.missing_required} notes={results?.notes?.length} />
         <PunchEmailsCard project={p.id} mode={p.punchEmails} sender={sender} live={settings.punch_emails_live === "on"}
-          canEdit={canEdit(user)} isMe={sender.user?.email === user.email.toLowerCase()} recipients={contacts.filter((c) => c.onList && c.email).length} />
+          canEdit={canEdit(user)} due={p.punchDue} isMe={sender.user?.email === user.email.toLowerCase()} recipients={contacts.filter((c) => c.onList && c.email).length} />
         <PunchLogCard project={p.id} canEdit={canEdit(user)} rows={log.slice(0, 30).map(({ row: _r, ...e }) => e)} />
         <ContactsList project={p.id} subject={`${p.name} - TAB Deficiency List`} initial={contacts} canEdit={canEdit(user)} />
       </main>

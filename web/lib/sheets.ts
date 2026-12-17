@@ -17,7 +17,9 @@ export const SCHEMA = {
     // overall % complete by work per unit (lib/completion.ts); written by the server, and here when weights change
     "complete_pct",
     // automatic deficiency emails for this project: weekly (blank = weekly) | daily | followups | off
-    "punch_emails"],
+    "punch_emails",
+    // what the next automatic deficiency email will be, worked out by the server after each sync (blank = none due)
+    "punch_due"],
   // projects: for role "customer", the project keys they may see (" | " separated)
   // last_seen: date (Central) the person last opened the app, updated at most once a day.
   Users: ["email", "name", "role", "active", "added", "password_hash", "projects", "last_seen", "company"],

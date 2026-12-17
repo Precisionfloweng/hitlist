@@ -4,7 +4,9 @@ Weekly (default): Mondays, when there are new Open/Recheck items since the last 
 Follow-up (Mondays, any mode but Off): nothing new, items still open, 14+ days since the last email, no customer
 response in the last 7 days, and at least one open item the customer hasn't marked Fixed; at most 4 in a row, then
 the Monday email flags it for a phone call instead. Never more than one deficiency email per project per day.
-The worker syncs and decides at about 5 AM; the website sends the email (from the tech's Outlook) at 7 AM."""
+What's due comes from the techs' own syncs (no syncing by the server for this): after each sync the project's next
+email is worked out (Projects column punch_due). On the run day at about 5 AM the server builds the Airnab report for
+just the projects that are due; the website sends the email (from the tech's Outlook) at 7 AM."""
 
 from __future__ import annotations
 
@@ -29,6 +31,25 @@ def runs_today(mode: str, day: date) -> bool:
     if mode == "off" or day.weekday() >= 5:
         return False
     return mode == "daily" or day.weekday() == 0
+
+
+def next_run_day(mode: str, now: datetime) -> date | None:
+    """The next morning this project is looked at: today if it's a run day and before the 5 AM check, else the next one."""
+    if mode == "off":
+        return None
+    day = now.date()
+    if not (runs_today(mode, day) and now.hour < BUILD_HOUR):
+        day += timedelta(days=1)
+        while not runs_today(mode, day):
+            day += timedelta(days=1)
+    return day
+
+
+def due_text(d: "Decision", day: date) -> str:
+    if not d.kind:
+        return ""
+    what = "Deficiency email" if d.kind == "new" else "Follow-up"
+    return f"{what} due {day:%a %b} {day.day}, 7 AM ({d.reason})"
 
 
 def _ids(text: str) -> set[str]:

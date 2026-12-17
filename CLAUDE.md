@@ -148,10 +148,14 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   Recipients = Contacts marked on list, each To or Cc.
 - Worker `hitlist/punchmail.py` (`decide`: new items since the last sent email's item_ids → "new" (weekly/daily); Mondays, nothing
   new, ≥14 days, no customer PunchActivity in 7 days, something open not marked fixed, <4 follow-ups in a row → "followup";
-  4 → flag; one per day). `runner.punch_tick` (every queue check): weekdays ≥5 AM once a day queue kind "punch" for synced active
-  projects whose mode runs today (state results/punch_state.json); ≥7 AM `send_pending`. `process_punch_job`: sync, decide; switch
-  off → PunchEmails row would_send; on → `_build_report` (shared with the button) → results/punch_pending/<key>.json → at/after 7 AM
-  POST /api/worker/punch-email/{key}. Sheet tab PunchEmails (status sent | failed | would_send | flag; views, viewed_by).
+  4 → flag; one per day; `next_run_day`, `due_text`). NO server syncs for emails (Rick: techs sync): after each sync
+  `runner.update_punch_due` writes Projects punch_due (decision for the next run day, from the local results file).
+  `runner.punch_tick` (every queue check): weekdays ≥5 AM once a day, for projects whose mode runs today, `_punch_decision` from the
+  last sync; switch off → PunchEmails row would_send (no BuildingStart work); on → queue kind "punch". ≥7 AM `send_pending`.
+  `process_punch_job` (no sync): `_download_report`, the report's Issue IDs are the current list (refuses if most are closed in the
+  last sync = filter changed), decide again with them (nothing due → no email), `_save_report_files`, results/punch_pending/<key>.json,
+  at/after 7 AM POST /api/worker/punch-email/{key}; after a send punch_due is recomputed. Sheet tab PunchEmails (status sent |
+  failed | would_send | flag; views, viewed_by). Contacts tab card shows "Next: <punch_due>"; Monday email lists them.
 - Web `lib/punchSend.ts`: `sendPunchEmail` (sender = tech's Outlook, To/Cc from Contacts, PDF from `reportPdf` attached if ≤3 MB
   (Mail.Send only allows small attachments), `buildEmail`, logs every send), `linkToken`/`readToken` (HMAC of key+log id),
   `recordView`. Public /p/[token] (60 days; "Who's viewing?" names of that email's contacts, remembered in a cookie; /pdf, /view),
