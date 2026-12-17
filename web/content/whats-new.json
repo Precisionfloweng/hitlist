@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-17",
+  "audience": "all",
+  "title": "Edit or delete your punch list notes",
+  "text": "On the Deficiencies tab, your own notes now have Edit and Delete. Edited notes show (edited); deleted ones show Note removed."
+ },
+ {
   "date": "2026-12-16",
   "audience": "all",
   "title": "Customers can answer the punch list",

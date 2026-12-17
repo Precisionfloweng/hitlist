@@ -97,7 +97,8 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
 ## Customer punch responses
 - Deficiencies tab columns Response (customers and admins set; RESPONSES in `lib/punchCore.ts`: fixed, in_progress, scheduled,
   need_info, disagree) and Notes (everyone but viewers; PFE replies). Sheet tab PunchActivity, append-only (project_number,
-  item_key = `path||equipment#number`, kind response|note, value, by_email/name/company/role, at); latest response wins.
+  item_key = `path||equipment#number`, kind response|note, value, by_email/name/company/role, at); latest response wins. Notes are edited/deleted by their author only: kinds note_edit/note_delete,
+  value JSON {of: noteId(at|email), text?}; `foldActivity` applies them (shows "(edited)" / "Note removed").
   `lib/punch.ts` load/add, POST /api/punch. No emails: `PunchNotice` on Overview and Deficiencies shows the other side's
   updates from the last 7 days ("Name with Company"; Users column company, set on Admin → Users for customers).
   Monday email "Ready for retest" = open items (per the local results file) whose latest response is fixed (`summary.retest_counts`).

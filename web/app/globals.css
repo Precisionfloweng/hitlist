@@ -761,3 +761,6 @@ header.top .top-drop form button { background: transparent; }
 .pr-note.pr-pfe { background: #eef4fb; border-color: #c9dbf0; }
 button.linkish.pr-add { font-size: 12px; font-weight: 600; color: #1f5fa8; }
 .pr-notice { background: #eef4fb; border: 1px solid #c9dbf0; color: #1f3a5f; border-radius: 8px; padding: 9px 12px; font-size: 13px; margin: 10px 0; display: grid; gap: 3px; }
+.pr-own { display: flex; gap: 10px; margin-top: 2px; }
+.pr-own button.linkish { font-size: 11px; padding: 0; color: #1f5fa8; }
+.pr-removed { font-size: 12px; font-style: italic; margin-bottom: 4px; padding: 2px 8px; }

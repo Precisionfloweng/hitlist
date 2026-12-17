@@ -15,7 +15,9 @@ export const itemKey = (d: { path?: string; equipment?: string; number?: string;
   `${(d.path || d.equipment || "").trim()}#${String(d.number ?? "").trim() || (d.text ?? "").trim().slice(0, 40)}`;
 
 export type Who = { email: string; name: string; company: string; role: string };
-export type Note = { text: string; at: string; by: Who };
+export type Note = { id: string; text: string; at: string; by: Who; edited?: string; deleted?: boolean };
+/** A note's id: when it was posted and by whom (the Sheet has no ids; this pair is unique). */
+export const noteId = (at: string, email: string) => `${at}|${email}`;
 export type ItemActivity = { response?: { value: string; at: string; by: Who }; notes: Note[] };
 export type ActivityRow = { item_key: string; kind: string; value: string; by_email: string; by_name: string;
   by_company: string; by_role: string; at: string };
@@ -27,7 +29,16 @@ export function foldActivity(rows: ActivityRow[]): Record<string, ItemActivity> 
     const it = (out[r.item_key] ??= { notes: [] });
     const by = { email: r.by_email, name: r.by_name, company: r.by_company, role: r.by_role };
     if (r.kind === "response") it.response = r.value ? { value: r.value, at: r.at, by } : undefined;
-    else if (r.kind === "note" && r.value.trim()) it.notes.push({ text: r.value, at: r.at, by });
+    else if (r.kind === "note" && r.value.trim()) it.notes.push({ id: noteId(r.at, r.by_email), text: r.value, at: r.at, by });
+    else if (r.kind === "note_edit" || r.kind === "note_delete") {
+      // value = {of: note id, text?}; only the note's own author counts
+      let v: { of?: string; text?: string } = {};
+      try { v = JSON.parse(r.value); } catch { continue; }
+      const n = it.notes.find((x) => x.id === v.of && x.by.email === r.by_email);
+      if (!n) continue;
+      if (r.kind === "note_delete") n.deleted = true;
+      else if (v.text?.trim()) { n.text = v.text; n.edited = r.at; }
+    }
   }
   return out;
 }

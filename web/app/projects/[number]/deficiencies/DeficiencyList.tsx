@@ -11,7 +11,7 @@ const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "
  */
 export default function DeficiencyList({ items, project, activity: initial, me }: {
   items: Deficiency[]; project: string; activity: ActivityRow[];
-  me: { role: string; canRespond: boolean; canNote: boolean };
+  me: { role: string; email: string; canRespond: boolean; canNote: boolean };
 }) {
   const [openOnly, setOpenOnly] = useState(false);
   const [priority, setPriority] = useState("");
@@ -21,6 +21,8 @@ export default function DeficiencyList({ items, project, activity: initial, me }
   const [writing, setWriting] = useState<string>("");      // item key with its note box open
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState("");
+  const [editing, setEditing] = useState("");               // note id being edited
+  const [editText, setEditText] = useState("");
   const [err, setErr] = useState("");
   const act = useMemo(() => foldActivity(rows), [rows]);
   const priorities = [...new Set(items.map((d) => d.priority))].sort();
@@ -30,10 +32,10 @@ export default function DeficiencyList({ items, project, activity: initial, me }
     (!resp || (resp === "none" ? !act[itemKey(d)]?.response : act[itemKey(d)]?.response?.value === resp))),
     [items, openOnly, priority, contact, resp, act]);
 
-  async function save(key: string, kind: "response" | "note", value: string) {
+  async function save(key: string, kind: "response" | "note" | "note_edit" | "note_delete", value: string, of?: string) {
     setBusy(key + kind); setErr("");
     const r = await fetch("/api/punch", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ project, key, kind, value }) });
+      body: JSON.stringify({ project, key, kind, value, of }) });
     const data = await r.json().catch(() => ({}));
     setBusy("");
     if (!r.ok) { setErr(data.error || "Couldn't save"); return false; }
@@ -85,9 +87,29 @@ export default function DeficiencyList({ items, project, activity: initial, me }
                     {a?.response && <div className="muted pr-by">{whoText(a.response.by)} · {when(a.response.at)}</div>}
                   </td>
                   <td className="pr-col pr-notes">
-                    {a?.notes.map((n, j) => (
-                      <div key={j} className={n.by.role === "customer" ? "pr-note" : "pr-note pr-pfe"}>{n.text}
-                        <div className="muted pr-by">{whoText(n.by)} · {when(n.at)}</div></div>
+                    {a?.notes.map((n) => n.deleted ? (
+                      <div key={n.id} className="muted pr-removed">Note removed · {whoText(n.by)}</div>
+                    ) : editing === n.id ? (
+                      <div key={n.id} style={{ marginBottom: 4 }}>
+                        <textarea rows={3} autoFocus value={editText} onChange={(e) => setEditText(e.target.value)} style={{ width: "100%" }} />
+                        <div className="row" style={{ gap: 6, marginTop: 4 }}>
+                          <button className="primary" disabled={!editText.trim() || editText === n.text || busy === key + "note_edit"}
+                            onClick={async () => { if (await save(key, "note_edit", editText, n.id)) setEditing(""); }}>
+                            {busy === key + "note_edit" ? "Saving…" : "Save"}</button>
+                          <button onClick={() => setEditing("")}>Cancel</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div key={n.id} className={n.by.role === "customer" ? "pr-note" : "pr-note pr-pfe"}>{n.text}
+                        <div className="muted pr-by">{whoText(n.by)} · {when(n.at)}{n.edited && <> · <i title={`Edited ${when(n.edited)}`}>(edited)</i></>}</div>
+                        {n.by.email === me.email && me.canNote && (
+                          <div className="pr-own">
+                            <button type="button" className="linkish" onClick={() => { setEditing(n.id); setEditText(n.text); }}>Edit</button>
+                            <button type="button" className="linkish" disabled={busy === key + "note_delete"}
+                              onClick={() => { if (confirm("Delete this note?")) save(key, "note_delete", "", n.id); }}>Delete</button>
+                          </div>
+                        )}
+                      </div>
                     ))}
                     {me.canNote && (writing === key ? (
                       <div>

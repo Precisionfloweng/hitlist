@@ -12,7 +12,7 @@ export async function loadPunchActivity(project: string, fresh: boolean | number
   }
 }
 
-export async function addPunchActivity(project: string, itemKey: string, kind: "response" | "note", value: string, by: User) {
+export async function addPunchActivity(project: string, itemKey: string, kind: "response" | "note" | "note_edit" | "note_delete", value: string, by: User) {
   await ensureTab("PunchActivity");
   const at = new Date().toISOString().replace(/\.\d+Z$/, "+00:00");
   const row = { project_number: project, item_key: itemKey, kind, value, by_email: by.email, by_name: by.name,

@@ -35,7 +35,7 @@ export default async function DeficienciesPage({ params }: { params: Promise<{ n
               <Breakdown title="All by status" rows={group("status")} showTotal />
             </div>
             {results ? <DeficiencyList items={results.deficiencies} project={number} activity={activity}
-              me={{ role: user.role, canRespond: user.role === "customer" || user.role === "admin", canNote: user.role !== "viewer" }} /> :
+              me={{ role: user.role, email: user.email, canRespond: user.role === "customer" || user.role === "admin", canNote: user.role !== "viewer" }} /> :
               <p className="muted">The full list appears after the next sync.</p>}
           </>
         ) : (
