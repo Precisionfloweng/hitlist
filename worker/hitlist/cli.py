@@ -113,7 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Set HITLIST_SHEET_ID and GOOGLE_SERVICE_ACCOUNT_FILE in .env first.")
         return 2
     store = HitlistStore(SheetsBackend(settings.sheet_id, settings.service_account_file))
-    mailer = Mailer(settings.gmail_address, settings.gmail_app_password, settings.sender_name)
+    mailer = Mailer(settings.gmail_address, settings.gmail_app_password, settings.sender_name,
+                    relay_url=settings.app_url, relay_secret=settings.worker_secret)
 
     if args.cmd == "setup":
         created = store.setup()

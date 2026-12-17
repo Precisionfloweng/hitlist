@@ -103,6 +103,15 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   updates from the last 7 days ("Name with Company"; Users column company, set on Admin → Users for customers).
   Monday email "Ready for retest" = open items (per the local results file) whose latest response is fixed (`summary.retest_counts`).
 
+## Email sender (Outlook)
+- Entra app "Hitlist" (single tenant), delegated Mail.Send + offline_access + User.Read; Vercel env MS_CLIENT_ID / MS_TENANT_ID /
+  MS_CLIENT_SECRET (secret expires after 24 months). `lib/outlook.ts`: Connect my Outlook (/api/outlook/start → Microsoft →
+  /api/outlook/callback, signed state + cookie), refresh token AES-GCM-encrypted (key from SESSION_SECRET) in Blob outlook/<hash>.json,
+  `sendAs` = Graph /me/sendMail (copy in Sent Items). Settings mail_from = the admin whose Outlook sends Hitlist's emails (blank = Gmail);
+  `lib/mail.ts` `sendMail` uses it and throws on refusal, except sign-in codes (`fallback: true` → Gmail). Admin → Settings "Email sender"
+  card (`EmailSender.tsx`, POST /api/outlook/manage use|gmail|disconnect|test). The worker's Mailer posts to /api/worker/mail
+  (x-worker-secret) and falls back to its own Gmail if that fails. Later: each tech connects for their own punch emails.
+
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank
   meaning "same as project_number"; a second site gets e.g. "99-083-2". URLs, Queue.project_number,

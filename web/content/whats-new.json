@@ -1,6 +1,12 @@
 [
  {
   "date": "2026-12-17",
+  "audience": "admins",
+  "title": "Hitlist emails from your work Outlook",
+  "text": "Admin → Settings has an Email sender card: connect your Outlook and Hitlist's emails (sign-in codes, welcome emails, Monday email) come from your work address instead of Gmail, so customers' email systems don't block them."
+ },
+ {
+  "date": "2026-12-17",
   "audience": "all",
   "title": "Edit or delete your punch list notes",
   "text": "On the Deficiencies tab, your own notes now have Edit and Delete. Edited notes show (edited); deleted ones show Note removed."

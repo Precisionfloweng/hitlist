@@ -3,11 +3,16 @@ import AdminNav from "../AdminNav";
 import DefaultTolerance from "./DefaultTolerance";
 import { requireAdmin } from "@/lib/auth";
 import { companyTolerances } from "@/lib/settings";
+import EmailSender from "./EmailSender";
+import { loadConnection, outlookConfigured } from "@/lib/outlook";
+import { mailSender } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsAdmin() {
-  const [user, def] = await Promise.all([requireAdmin(), companyTolerances()]);
+export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ outlook?: string }> }) {
+  const [user, def, sender, sp] = await Promise.all([requireAdmin(), companyTolerances(), mailSender(), searchParams]);
+  const conn = await loadConnection(user.email);
+  const mine = conn ? { mailbox: conn.mailbox, name: conn.name, connected_at: conn.connected_at } : null;
   return (
     <>
       <Header user={user} />
@@ -16,6 +21,7 @@ export default async function SettingsAdmin() {
         <AdminNav on="settings" />
         <p className="muted">Company-wide settings. Only admins can see or change these; every change is logged with who made it.</p>
         <DefaultTolerance initial={def} />
+        <EmailSender configured={outlookConfigured()} mine={mine} sender={sender} notice={sp.outlook ?? ""} />
       </main>
     </>
   );

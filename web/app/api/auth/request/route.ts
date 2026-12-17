@@ -17,10 +17,10 @@ export async function POST(req: Request) {
     try {
       await sendMail(email.trim(), `Your Hitlist sign-in code: ${code}`,
         `<p>Your PFE Hitlist sign-in code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p>` +
-        `<p>It expires in 10 minutes. If you didn't try to sign in, ignore this email.</p>`);
+        `<p>It expires in 10 minutes. If you didn't try to sign in, ignore this email.</p>`, { fallback: true });
     } catch (e) {
       console.error("sign-in: sending email failed", e);
-      return NextResponse.json({ error: `Couldn't send the code email (Gmail): ${short(e)}` }, { status: 500 });
+      return NextResponse.json({ error: `Couldn't send the code email: ${short(e)}` }, { status: 500 });
     }
   }
   // Same answer either way, so the form doesn't reveal who has access.

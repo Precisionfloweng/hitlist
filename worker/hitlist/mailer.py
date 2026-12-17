@@ -1,8 +1,10 @@
-"""Sends the app's emails through Gmail (app password)."""
+"""Sends the app's emails: through the website (so they come from the same sender as the site's, e.g. the chosen
+Outlook) when it's set up, else (or if the website can't send) through Gmail with the app password."""
 
 from __future__ import annotations
 
 import html
+import logging
 import smtplib
 from email.message import EmailMessage
 from email.utils import formataddr
@@ -11,9 +13,10 @@ from typing import Iterable
 
 class Mailer:
     def __init__(self, address: str, app_password: str, sender_name: str = "PFE Hitlist",
-                 host: str = "smtp.gmail.com", port: int = 465) -> None:
+                 host: str = "smtp.gmail.com", port: int = 465, relay_url: str = "", relay_secret: str = "") -> None:
         self.address, self.password, self.name = address, app_password, sender_name
         self.host, self.port = host, port
+        self.relay_url, self.relay_secret = relay_url.rstrip("/"), relay_secret
         self.sent: list[EmailMessage] = []   # kept for tests / logging
 
     def send(self, to: Iterable[str], subject: str, body_html: str, dry_run: bool = False,
@@ -31,12 +34,32 @@ class Mailer:
         msg.set_content((text or _to_text(body_html)) + "\n\n-- \nPFE Hitlist, Precision Flow Engineering. Automated message, please don't reply.\n")
         msg.add_alternative(_wrap(body_html), subtype="html")
         self.sent.append(msg)
-        if dry_run or not self.password:
+        if dry_run:
+            return
+        if self.relay_url and self.relay_secret and self._relay(recipients, subject, body_html):
+            return
+        if not self.password:
             return
         with smtplib.SMTP_SSL(self.host, self.port, timeout=30) as smtp:
             smtp.login(self.address, self.password)
             smtp.send_message(msg)
 
+
+    def _relay(self, to: list[str], subject: str, body_html: str) -> bool:
+        """Send through the website (POST /api/worker/mail). False = it couldn't, so Gmail is used instead."""
+        import requests
+        try:
+            r = requests.post(f"{self.relay_url}/api/worker/mail", json={"to": to, "subject": subject, "html": body_html},
+                              headers={"x-worker-secret": self.relay_secret}, timeout=60)
+            if r.ok:
+                return True
+            log.warning("Website couldn't send %r (%s): %s; using Gmail", subject, r.status_code, r.text[:200])
+        except Exception as e:  # noqa: BLE001 - network trouble: fall back to Gmail
+            log.warning("Website mail relay failed for %r: %s; using Gmail", subject, e)
+        return False
+
+
+log = logging.getLogger(__name__)
 
 BRAND, GREEN, INK, MUTED = "#1f4e79", "#5fd08a", "#1c2430", "#6b7684"
 FONT = "Arial,Helvetica,sans-serif"

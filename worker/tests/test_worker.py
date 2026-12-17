@@ -540,3 +540,24 @@ def test_weekly_summary_counts_ready_for_retest(tmp_path):
     msg = next(m for m in mail.sent if m["To"] == "tech@example.com")
     assert "Ready for retest" in msg.get_body(("html",)).get_content()
     assert "Ready for retest: 1" in msg.get_body(("plain",)).get_content()
+
+
+def test_mailer_sends_through_the_website_then_falls_back(monkeypatch):
+    import requests
+    calls = []
+
+    class R:
+        def __init__(self, ok): self.ok, self.status_code, self.text = ok, 200 if ok else 502, ""
+
+    def fake_post(url, json=None, headers=None, timeout=None):
+        calls.append((url, json["to"], headers["x-worker-secret"]))
+        return R(len(calls) == 1)                                  # first OK, second refused
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    smtp_used = []
+    monkeypatch.setattr("smtplib.SMTP_SSL", lambda *a, **k: smtp_used.append(1) or (_ for _ in ()).throw(RuntimeError("no smtp in tests")))
+    m = Mailer("app@example.com", "", relay_url="https://site.example/", relay_secret="s" * 20)
+    m.send(["boss@example.com"], "Hello", "<p>Hi</p>")
+    assert calls[0] == ("https://site.example/api/worker/mail", ["boss@example.com"], "s" * 20)
+    m.send(["boss@example.com"], "Again", "<p>Hi</p>")             # website refused; no Gmail password -> nothing more
+    assert len(calls) == 2 and not smtp_used
