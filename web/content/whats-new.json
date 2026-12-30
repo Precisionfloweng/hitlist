@@ -2,6 +2,12 @@
  {
   "date": "2026-12-30",
   "audience": "all",
+  "title": "Button renamed: Create new PDF → Dropbox",
+  "text": "On the Deficiencies tab, \"Build the deficiency list report\" is now \"Create new PDF → Dropbox\", with a ? next to it that explains what it does. It doesn't email anyone."
+ },
+ {
+  "date": "2026-12-30",
+  "audience": "all",
   "title": "Deficiency emails start Off; shorter Monday email",
   "text": "Automatic deficiency emails are now Off for every project until its tech turns them on (Contacts tab). The Monday email shows one short line per project about them, and nothing while they're switched off."
  },
@@ -38,8 +44,8 @@
  {
   "date": "2026-12-17",
   "audience": "all",
-  "title": "Build the deficiency list report from Hitlist",
-  "text": "The Deficiencies tab has a Build the deficiency list report button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
+  "title": "Create a new deficiency report PDF from Hitlist",
+  "text": "The Deficiencies tab has a Create new PDF → Dropbox button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
  },
  {
   "date": "2026-12-17",
