@@ -3,13 +3,13 @@
   "date": "2026-12-30",
   "audience": "all",
   "title": "Getting started with deficiency emails",
-  "text": "The Deficiency emails box on each project's Contacts tab has a Getting started link: the setup steps (ticked off where the project already is), how the live deficiency list works, and what Create new PDF → Dropbox does."
+  "text": "The Deficiency emails box on each project's Contacts tab has a Getting started link: the setup steps (ticked off where the project already is), how the live deficiency list works, and what Create new deficiency list (PDF) → Dropbox does."
  },
  {
   "date": "2026-12-30",
   "audience": "all",
-  "title": "Button renamed: Create new PDF → Dropbox",
-  "text": "On the Deficiencies tab, \"Build the deficiency list report\" is now \"Create new PDF → Dropbox\", with a ? next to it that explains what it does. It doesn't email anyone."
+  "title": "Button renamed: Create new deficiency list (PDF) → Dropbox",
+  "text": "On the Deficiencies tab, \"Build the deficiency list report\" is now \"Create new deficiency list (PDF) → Dropbox\", with a ? next to it that explains what it does. It doesn't email anyone."
  },
  {
   "date": "2026-12-30",
@@ -51,7 +51,7 @@
   "date": "2026-12-17",
   "audience": "all",
   "title": "Create a new deficiency report PDF from Hitlist",
-  "text": "The Deficiencies tab has a Create new PDF → Dropbox button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
+  "text": "The Deficiencies tab has a Create new deficiency list (PDF) → Dropbox button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
  },
  {
   "date": "2026-12-17",

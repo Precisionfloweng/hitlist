@@ -54,7 +54,7 @@ export default function GettingStarted({ onClose, connected, senderName, isMe, r
             <li>Emails only go out when there are new items since the last one, never more than one a day.</li>
             <li>If nothing is new, a <b>follow-up</b> goes out after 14 days, but not if the customer answered online in the last week or marked every open item Fixed.</li>
             <li>The email&apos;s link opens the list without a sign-in for 60 days. The <b>Deficiency emails sent</b> box shows who viewed it.</li>
-            <li><b>📄 Create new PDF → Dropbox</b> (Deficiencies tab) makes a fresh BuildingStart Deficiency Report right away and saves it to the project&apos;s
+            <li><b>📄 Create new deficiency list (PDF) → Dropbox</b> (Deficiencies tab) makes a fresh BuildingStart Deficiency Report right away and saves it to the project&apos;s
               Dropbox Deficiency Reports folder, without emailing anyone. Each automatic email does the same before it sends.</li>
           </ul>
         </div>
