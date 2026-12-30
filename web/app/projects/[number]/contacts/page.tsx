@@ -30,7 +30,8 @@ export default async function ContactsPage({ params }: { params: Promise<{ numbe
         <ProjectHeader user={{ customer: false, canSync: canEdit(user) }} project={p} tab="contacts"
           missingRequired={results?.summary.missing_required} notes={results?.notes?.length} />
         <PunchEmailsCard project={p.id} mode={p.punchEmails} sender={sender} live={settings.punch_emails_live === "on"}
-          canEdit={canEdit(user)} due={p.punchDue} isMe={sender.user?.email === user.email.toLowerCase()} recipients={contacts.filter((c) => c.onList && c.email).length} />
+          canEdit={canEdit(user)} due={p.punchDue} isMe={sender.user?.email === user.email.toLowerCase()} recipients={contacts.filter((c) => c.onList && c.email).length}
+          toCount={contacts.filter((c) => c.onList && c.email && c.sendAs === "to").length} previewed={log.some((e) => e.status === "preview")} />
         {/* only emails Hitlist actually sent (or tried to): no "would have sent" notes; nothing while the project is Off and nothing went yet */}
         {(() => {
           const real = log.filter((e) => e.status === "sent" || e.status === "failed").slice(0, 30).map(({ row: _r, ...e }) => e);

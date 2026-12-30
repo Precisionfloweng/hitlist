@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { canEdit, canSee, currentUser } from "@/lib/auth";
 import { loadResults } from "@/lib/results";
 import { punchLog, sendPunchEmail } from "@/lib/punchSend";
+import { appendRows, ensureTab } from "@/lib/sheets";
 
 export const maxDuration = 120;
 
@@ -19,5 +20,12 @@ export async function POST(req: Request) {
   const newIds = open.filter((n) => !before.has(n));
   const r = await sendPunchEmail({ project, kind: newIds.length || !last ? "new" : "followup", itemIds: open, newIds,
     origin: new URL(req.url).origin, previewTo: user.email });
-  return r.status === "sent" ? NextResponse.json({ ok: true, message: r.message }) : NextResponse.json({ error: r.message }, { status: 400 });
+  if (r.status === "sent") {
+    // remembered only for the setup checklist on the Contacts tab
+    await ensureTab("PunchEmails");
+    await appendRows("PunchEmails", [{ project_number: project, id: r.id, kind: "preview", status: "preview", sender: user.email,
+      sent_at: new Date().toISOString().replace(/\.\d+Z$/, "+00:00"), message: `Preview sent to ${user.email}` }]);
+    return NextResponse.json({ ok: true, message: r.message });
+  }
+  return NextResponse.json({ error: r.message }, { status: 400 });
 }

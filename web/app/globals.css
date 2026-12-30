@@ -802,3 +802,12 @@ button.linkish.pr-add { font-size: 12px; font-weight: 600; color: #1f5fa8; }
 .gs-how { background: #f6f8fb; border: 1px solid #e3e8ef; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; font-size: 13px; }
 .gs-how ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 .gs-link { font-size: 14px; font-weight: 600; color: #1f5fa8; padding: 0 6px; }
+/* setup checklist in the Deficiency emails box */
+.gs-check { margin: 10px 0 2px; padding: 8px 10px; background: #f6f8fb; border: 1px solid #e3e8ef; border-radius: 8px; font-size: 13px; }
+.gs-check.gs-all { background: #f1faf4; border-color: #cfe9d8; }
+.gs-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.gs-pill { padding: 3px 10px; border-radius: 999px; border: 1px solid #c9dbf0; background: #fff; color: #1f3a5f; font-weight: 600; font-size: 12px; }
+.gs-pill.done { background: #e6f4ea; border-color: #9fd4b2; color: #1e6b39; }
+.gs-left { color: #3b4656; }
+.gs-check.gs-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gs-todo { font-size: 13px; margin-right: 2px; }
