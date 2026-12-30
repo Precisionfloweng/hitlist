@@ -789,3 +789,16 @@ button.linkish.pr-add { font-size: 12px; font-weight: 600; color: #1f5fa8; }
 .qtip-btn { width: 24px; height: 24px; border-radius: 50%; padding: 0; font-size: 13px; font-weight: 700; line-height: 22px; color: #1f5fa8; background: #eef4fb; border: 1px solid #c9dbf0; box-shadow: none; }
 .qtip-pop { position: absolute; z-index: 50; top: 32px; left: -8px; width: 300px; display: grid; gap: 6px; padding: 12px 14px; background: #fff; border: 1px solid #c9dbf0; border-radius: 8px; box-shadow: 0 6px 20px rgba(20, 40, 70, .18); font-size: 13px; line-height: 1.4; color: #1c2430; }
 .qtip-pop button.linkish { justify-self: start; font-size: 12px; color: #1f5fa8; padding: 0; }
+/* Getting started pop-up (deficiency emails) */
+.gs-back { position: fixed; inset: 0; background: rgba(12, 20, 32, .55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.gs-box { background: #fff; border-radius: 12px; max-width: 620px; width: 100%; max-height: 92vh; overflow: auto; padding: 18px 22px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+.gs-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; font-size: 17px; }
+.gs-head button.linkish { font-size: 20px; color: #333; }
+.gs-steps { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 12px; }
+.gs-step { display: flex; gap: 12px; align-items: flex-start; }
+.gs-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: #eef4fb; color: #1f5fa8; border: 1px solid #c9dbf0; }
+.gs-n.gs-done { background: #e6f4ea; color: #1e6b39; border-color: #9fd4b2; }
+.gs-text { font-size: 14px; color: #3b4656; margin-top: 2px; line-height: 1.45; }
+.gs-how { background: #f6f8fb; border: 1px solid #e3e8ef; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; font-size: 13px; }
+.gs-how ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.gs-link { font-size: 14px; font-weight: 600; color: #1f5fa8; padding: 0 6px; }

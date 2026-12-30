@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import GettingStarted from "./GettingStarted";
 
 type Status = { tech: string; user: { email: string; name: string } | null; connected: boolean; mailbox: string };
 
@@ -17,6 +18,7 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
   const [mode, setMode] = useState(initial);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [guide, setGuide] = useState(false);
   async function preview() {
     setBusy(true); setMsg(null);
     const r = await fetch("/api/punch-preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project }) });
@@ -44,9 +46,12 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
           {MODES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
         </select>
         <span style={{ flex: 1 }} />
+        <button type="button" className="linkish gs-link" onClick={() => setGuide(true)}>Getting started</button>
         {canEdit && <button disabled={busy} onClick={preview}>{busy ? "Sending…" : "Send me a preview"}</button>}
       </div>
       {msg && <p className={msg.ok ? "pill ok" : "error"} style={{ margin: "8px 0 0" }}>{msg.text}</p>}
+      {guide && <GettingStarted onClose={() => setGuide(false)} connected={sender.connected} senderName={sender.user?.name ?? sender.tech}
+        isMe={isMe} recipients={recipients} mode={mode} />}
       <div className="muted" style={{ fontSize: 13, marginTop: 6, display: "grid", gap: 3 }}>
         <div>Next: {mode === "off" ? "nothing: automatic emails are off for this project. Pick Weekly or Daily above to turn them on." : due ? <b style={{ color: "#1f4e79" }}>{due}{live ? "" : " (would send: switched off)"}</b>
           : "nothing due. Sync after adding new deficiencies in BuildingStart and the next email lines up here."}</div>
