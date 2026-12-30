@@ -73,12 +73,17 @@ export function buildEmail(o: { kind: string; projectName: string; senderName: s
     `<tr style="background:#1f4e79;color:#fff"><th align="left">No.</th><th align="left">Equipment</th><th align="left">Deficiency</th><th align="left">Assigned</th></tr>` +
     rows.map((d, i) => `<tr style="background:${i % 2 ? "#f3f6fa" : "#fff"}"><td>${esc(d.number)}</td><td>${esc(d.equipment)}</td>` +
       `<td>${esc(d.text)}</td><td>${esc(d.role)}</td></tr>`).join("") + `</table>`;
-  // a real button (a table cell with a background colour shows as a button in Outlook too)
-  const link = `<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="auto" style="margin:4px 0 8px;width:auto;border-collapse:separate"><tr>` +
-    `<td bgcolor="#1f4e79" style="background:#1f4e79;border-radius:6px">` +
-    `<a href="${o.link}" target="_blank" style="display:inline-block;padding:11px 22px;font-family:Arial,Helvetica,sans-serif;` +
-    `font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px">Open the live deficiency list</a>` +
-    `</td></tr></table>` +
+  // a real button: Outlook for Windows draws the VML rounded box; every other mail app uses the padded table cell
+  const link = `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" ` +
+    `href="${o.link}" style="height:44px;v-text-anchor:middle;width:300px" arcsize="14%" strokecolor="#163a5c" fillcolor="#1f4e79">` +
+    `<w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:15px;font-weight:bold">Open the live deficiency list</center>` +
+    `</v:roundrect><![endif]--><!--[if !mso]><!-->` +
+    `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 10px;border-collapse:separate"><tr>` +
+    `<td align="center" bgcolor="#1f4e79" style="background:#1f4e79;border:1px solid #163a5c;border-radius:6px;padding:12px 26px;` +
+    `box-shadow:0 2px 4px rgba(0,0,0,.25)">` +
+    `<a href="${o.link}" target="_blank" style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;` +
+    `color:#ffffff;text-decoration:none;display:inline-block">Open the live deficiency list &rarr;</a>` +
+    `</td></tr></table><!--<![endif]-->` +
     `<p style="margin:0 0 14px;font-size:13px;color:#5b6573">See the open items with photos and mark each one Fixed, In progress or Scheduled. ` +
     (o.attached ? "The PDF is also attached." : "The PDF is too large to attach; download it from the same page.") + `</p>`;
   let body = o.preview ? `<p style="margin:0 0 14px;padding:8px 10px;background:#fff8e6;border:1px solid #e0b34a">` +
