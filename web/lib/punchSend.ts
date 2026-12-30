@@ -86,10 +86,11 @@ export function buildEmail(o: { kind: string; projectName: string; senderName: s
     const m = o.newItems.length;
     body += p(`Attached is the updated TAB deficiency list for <b>${esc(o.projectName)}</b>. There ${n === 1 ? "is 1 open item" : `are ${n} open items`}` +
       (m && m < n ? `, ${m} of them new since our last list:` : m ? ":" : "."));
-    if (m) body += table(o.newItems.slice(0, 40)) + (m > 40 ? p(`…and ${m - 40} more in the attached list.`) : "");
+    if (m) body += table(o.newItems.slice(0, 40)) + (m > 40 ? p(`…and ${m - 40} more in the attached list.`) : "")
+      + `<div style="height:18px;line-height:18px;font-size:1px">&nbsp;</div>`;   // Outlook ignores a table's margin
   }
-  body += link;
   body += p("Please reply to this email with the status of each item, or mark them on the deficiency list online.");
+  body += link;
   body += `<p style="margin:0">Thank you,<br>${esc(o.senderName)}<br>Precision Flow Engineering</p>`;
   return { subject, html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1c2430;line-height:1.45">${body}</div>` };
 }
