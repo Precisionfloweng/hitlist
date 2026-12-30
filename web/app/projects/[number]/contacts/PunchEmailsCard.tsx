@@ -46,7 +46,7 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
           {MODES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
         </select>
         <span style={{ flex: 1 }} />
-        <button type="button" className="linkish gs-link" onClick={() => setGuide(true)}>Getting started</button>
+        <button type="button" onClick={() => setGuide(true)}>📘 Getting started</button>
         {canEdit && <button disabled={busy} onClick={preview}>{busy ? "Sending…" : "Send me a preview"}</button>}
       </div>
       {msg && <p className={msg.ok ? "pill ok" : "error"} style={{ margin: "8px 0 0" }}>{msg.text}</p>}
