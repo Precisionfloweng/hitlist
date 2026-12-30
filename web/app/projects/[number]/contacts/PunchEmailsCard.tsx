@@ -16,6 +16,14 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
 }) {
   const [mode, setMode] = useState(initial);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function preview() {
+    setBusy(true); setMsg(null);
+    const r = await fetch("/api/punch-preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project }) });
+    const data = await r.json().catch(() => ({}));
+    setBusy(false);
+    setMsg(r.ok ? { text: `${data.message}. Check your inbox.`, ok: true } : { text: data.error || "Couldn't send the preview", ok: false });
+  }
   async function save(v: string) {
     const old = mode;
     setMode(v); setMsg(null);
@@ -35,8 +43,10 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
         <select value={mode} disabled={!canEdit} onChange={(e) => save(e.target.value)} aria-label="Automatic deficiency emails">
           {MODES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
         </select>
-        {msg && <span className={msg.ok ? "pill ok" : "error"}>{msg.text}</span>}
+        <span style={{ flex: 1 }} />
+        {canEdit && <button disabled={busy} onClick={preview}>{busy ? "Sending…" : "Send me a preview"}</button>}
       </div>
+      {msg && <p className={msg.ok ? "pill ok" : "error"} style={{ margin: "8px 0 0" }}>{msg.text}</p>}
       <div className="muted" style={{ fontSize: 13, marginTop: 6, display: "grid", gap: 3 }}>
         <div>Next: {mode === "off" ? "nothing: automatic emails are off for this project. Pick Weekly or Daily above to turn them on." : due ? <b style={{ color: "#1f4e79" }}>{due}{live ? "" : " (would send: switched off)"}</b>
           : "nothing due. Sync after adding new deficiencies in BuildingStart and the next email lines up here."}</div>

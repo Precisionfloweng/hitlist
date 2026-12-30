@@ -161,7 +161,7 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
 - Web `lib/punchSend.ts`: `sendPunchEmail` (sender = tech's Outlook, To/Cc from Contacts, PDF from `reportPdf` attached if ≤3 MB
   (Mail.Send only allows small attachments), `buildEmail`, logs every send), `linkToken`/`readToken` (HMAC of key+log id),
   `recordView`. Public /p/[token] (60 days; "Who's viewing?" names of that email's contacts, remembered in a cookie; /pdf, /view),
-  Contacts tab `PunchLogCard` (+ POST /api/punch-preview to yourself), Admin → Settings `PunchSwitch`. 
+  Contacts tab `PunchLogCard` (only status sent/failed; shown when there are some, or the project is on and the switch is on; would_send rows only feed the admins' Monday email) + "Send me a preview" in `PunchEmailsCard` (POST /api/punch-preview to yourself), Admin → Settings `PunchSwitch`. 
 
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank
