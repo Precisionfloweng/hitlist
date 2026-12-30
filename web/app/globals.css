@@ -811,3 +811,9 @@ button.linkish.pr-add { font-size: 12px; font-weight: 600; color: #1f5fa8; }
 .gs-left { color: #3b4656; }
 .gs-check.gs-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .gs-todo { font-size: 13px; margin-right: 2px; }
+.gs-list { list-style: none; margin: 10px 0 4px; padding: 8px 12px; background: #f6f8fb; border: 1px solid #e3e8ef; border-radius: 8px; display: grid; gap: 4px; font-size: 14px; }
+.gs-list li { display: flex; gap: 8px; align-items: center; }
+.gs-list li span { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+.gs-list .gs-ok span { background: #e6f4ea; color: #1e8a43; border: 1px solid #9fd4b2; }
+.gs-list .gs-no span { background: #fdecea; color: #c62828; border: 1px solid #f1b0ab; }
+.gs-list .gs-no { color: #3b4656; }

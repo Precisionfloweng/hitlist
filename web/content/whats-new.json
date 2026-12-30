@@ -3,7 +3,7 @@
   "date": "2026-12-30",
   "audience": "all",
   "title": "Deficiency emails: to-do list",
-  "text": "The Deficiency emails box on each project's Contacts tab lists what's left to set up (Connect Outlook, Add contacts, Turn on, Send a preview), then shows ✓ Set up."
+  "text": "The Deficiency emails box on each project's Contacts tab has a setup checklist: a green check for each step done and a red X for each one left."
  },
  {
   "date": "2026-12-30",
