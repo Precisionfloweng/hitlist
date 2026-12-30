@@ -73,8 +73,14 @@ export function buildEmail(o: { kind: string; projectName: string; senderName: s
     `<tr style="background:#1f4e79;color:#fff"><th align="left">No.</th><th align="left">Equipment</th><th align="left">Deficiency</th><th align="left">Assigned</th></tr>` +
     rows.map((d, i) => `<tr style="background:${i % 2 ? "#f3f6fa" : "#fff"}"><td>${esc(d.number)}</td><td>${esc(d.equipment)}</td>` +
       `<td>${esc(d.text)}</td><td>${esc(d.role)}</td></tr>`).join("") + `</table>`;
-  const link = `<p style="margin:0 0 14px"><a href="${o.link}" style="color:#1f4e79;font-weight:bold">View or download the deficiency list</a>` +
-    (o.attached ? " (also attached)" : " (it's too large to attach, so it's at this link)") + `</p>`;
+  // a real button (a table cell with a background colour shows as a button in Outlook too)
+  const link = `<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="auto" style="margin:4px 0 8px;width:auto;border-collapse:separate"><tr>` +
+    `<td bgcolor="#1f4e79" style="background:#1f4e79;border-radius:6px">` +
+    `<a href="${o.link}" target="_blank" style="display:inline-block;padding:11px 22px;font-family:Arial,Helvetica,sans-serif;` +
+    `font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px">Open the live deficiency list</a>` +
+    `</td></tr></table>` +
+    `<p style="margin:0 0 14px;font-size:13px;color:#5b6573">See the open items with photos and mark each one Fixed, In progress or Scheduled. ` +
+    (o.attached ? "The PDF is also attached." : "The PDF is too large to attach; download it from the same page.") + `</p>`;
   let body = o.preview ? `<p style="margin:0 0 14px;padding:8px 10px;background:#fff8e6;border:1px solid #e0b34a">` +
     `<b>Preview.</b> This is what the project's contacts would get. Only you received this copy.</p>` : "";
   body += p("Hi all,");

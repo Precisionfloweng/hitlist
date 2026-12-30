@@ -11,9 +11,12 @@ const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "
  * The deficiency list from BuildingStart, plus two Hitlist columns: the customer's Response (dropdown, saved as soon as it's
  * picked) and Notes (a thread customers and PFE both add to). Nothing here is written back to BuildingStart.
  */
-export default function DeficiencyList({ items, project, activity: initial, me, photos }: {
+export default function DeficiencyList({ items, project, activity: initial, me, photos, endpoint = "/api/punch", photoSrc, extra }: {
   items: Deficiency[]; project: string; activity: ActivityRow[]; photos: PhotoManifest | null;
   me: { role: string; email: string; canRespond: boolean; canNote: boolean };
+  endpoint?: string;                       // where responses and notes are saved (the email link page uses its own)
+  photoSrc?: (id: string) => string;       // photo addresses (the email link page uses its own)
+  extra?: Record<string, unknown>;          // sent with every save (the email link page: who's responding)
 }) {
   const [openOnly, setOpenOnly] = useState(false);
   const [priority, setPriority] = useState("");
@@ -38,8 +41,8 @@ export default function DeficiencyList({ items, project, activity: initial, me, 
 
   async function save(key: string, kind: "response" | "note" | "note_edit" | "note_delete", value: string, of?: string) {
     setBusy(key + kind); setErr("");
-    const r = await fetch("/api/punch", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ project, key, kind, value, of }) });
+    const r = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ project, key, kind, value, of, ...extra }) });
     const data = await r.json().catch(() => ({}));
     setBusy("");
     if (!r.ok) { setErr(data.error || "Couldn't save"); return false; }
@@ -86,9 +89,9 @@ export default function DeficiencyList({ items, project, activity: initial, me, 
                         {photosOf(d).map((ph, k) => (
                           <button key={ph.id} type="button" className="pr-thumb" aria-label={`Photo ${k + 1} for item ${d.number}`}
                             onClick={() => setViewing({ title: `Item ${d.number} · ${d.equipment}`, text: d.text, index: k,
-                              photos: photosOf(d).map((x) => ({ src: photoUrl(project, x.id), captured: x.captured })) })}>
+                              photos: photosOf(d).map((x) => ({ src: (photoSrc ? photoSrc(x.id) : photoUrl(project, x.id)), captured: x.captured })) })}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={photoUrl(project, ph.id)} alt="" loading="lazy" />
+                            <img src={(photoSrc ? photoSrc(ph.id) : photoUrl(project, ph.id))} alt="" loading="lazy" />
                           </button>
                         ))}
                       </div>

@@ -160,7 +160,9 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   (`_off_line`); admins get the table always. Rick: less is more in the techs' Monday email.
 - Web `lib/punchSend.ts`: `sendPunchEmail` (sender = tech's Outlook, To/Cc from Contacts, PDF from `reportPdf` attached if ≤3 MB
   (Mail.Send only allows small attachments), `buildEmail`, logs every send), `linkToken`/`readToken` (HMAC of key+log id),
-  `recordView`. Public /p/[token] (60 days; "Who's viewing?" names of that email's contacts, remembered in a cookie; /pdf, /view),
+  `recordView`. Public /p/[token] (60 days; "Who's viewing?" = that email's contacts or a typed name, cookie hitlist_who_<key>; then the live list of open items
+  (DeficiencyList with endpoint/photoSrc/extra props) where they set responses and notes without a sign-in: POST /p/[token]/punch (by_role customer,
+  by_email = contact email or guest:<name>), GET /p/[token]/photo/[id]; /pdf, /view; the email's link is a table-cell button "Open the live deficiency list"),
   Contacts tab `PunchLogCard` (only status sent/failed; shown when there are some, or the project is on and the switch is on; would_send rows only feed the admins' Monday email) + "Send me a preview" in `PunchEmailsCard` (POST /api/punch-preview to yourself; logs a PunchEmails row status "preview", ignored everywhere except the card's setup checklist (green ✓ / red ✗: Outlook connected, Contacts added (≥1 on list as To), turned on for this project, preview sent, turned on company-wide); help text lives in `GettingStarted.tsx`), Admin → Settings `PunchSwitch`. 
 
 ## Project keys

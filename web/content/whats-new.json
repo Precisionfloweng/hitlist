@@ -1,542 +1,548 @@
 [
- {
-  "date": "2026-12-30",
-  "audience": "all",
-  "title": "Deficiency emails: to-do list",
-  "text": "The Deficiency emails box on each project's Contacts tab has a setup checklist: a green check for each step done and a red X for each one left."
- },
- {
-  "date": "2026-12-30",
-  "audience": "all",
-  "title": "AI Review removed from the Notes tab",
-  "text": "The Notes tab no longer has AI Review. Refine on the AI Tools tab still helps word a note."
- },
- {
-  "date": "2026-12-30",
-  "audience": "all",
-  "title": "Getting started with deficiency emails",
-  "text": "The Deficiency emails box on each project's Contacts tab has a Getting started link: the setup steps (ticked off where the project already is), how the live deficiency list works, and what Create new deficiency list (PDF) → Dropbox does."
- },
- {
-  "date": "2026-12-30",
-  "audience": "all",
-  "title": "Button renamed: Create new deficiency list (PDF) → Dropbox",
-  "text": "On the Deficiencies tab, \"Build the deficiency list report\" is now \"Create new deficiency list (PDF) → Dropbox\", with a ? next to it that explains what it does. It doesn't email anyone."
- },
- {
-  "date": "2026-12-30",
-  "audience": "all",
-  "title": "Deficiency emails start Off; shorter Monday email",
-  "text": "Automatic deficiency emails are now Off for every project until its tech turns them on (Contacts tab). The Monday email shows one short line per project about them, and nothing while they're switched off."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "Your syncs decide when deficiency emails go",
-  "text": "The server no longer syncs projects on Mondays for deficiency emails. Your syncs line up the next email (shown on the Contacts tab); that morning only the projects that are due get their report built and sent at 7 AM."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "\"Punch list\" is now \"deficiency list\"",
-  "text": "Hitlist now says deficiency list, deficiency emails and deficiencies everywhere (buttons, Help, emails and the Monday email) instead of punch list, punch emails and punch items."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "Automatic deficiency list emails (switched off to start)",
-  "text": "Hitlist can email the deficiency list to each project's contacts from the tech's Outlook, Mondays at 7 AM when there are new items, with follow-ups. The Contacts tab shows the log, who viewed it, and Send me a preview. Nothing goes to customers until an admin switches it on."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "Connect your Outlook for deficiency list emails",
-  "text": "New My account page (top menu): connect your work Outlook once so the deficiency list emails for your projects go to customers from you. Each project's Contacts tab shows the Deficiency emails setting (Weekly, Daily, Follow-ups only or Off)."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "Download the deficiency list PDF",
-  "text": "The Deficiencies tab has a Download the deficiency list (PDF) button with the latest deficiency report (the original from BuildingStart). Customers can use it too."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "Create a new deficiency report PDF from Hitlist",
-  "text": "The Deficiencies tab has a Create new deficiency list (PDF) → Dropbox button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "Photos on the deficiency list",
-  "text": "Deficiencies on the Deficiencies tab now show the photos from the latest deficiency report saved in the project's Dropbox Deficiency Reports folder. Tap one to see it full size; customers see them too."
- },
- {
-  "date": "2026-12-17",
-  "audience": "admins",
-  "title": "Hitlist emails from your work Outlook",
-  "text": "Admin → Settings has an Email sender card: connect your Outlook and Hitlist's emails (sign-in codes, welcome emails, Monday email) come from your work address instead of Gmail, so customers' email systems don't block them."
- },
- {
-  "date": "2026-12-17",
-  "audience": "all",
-  "title": "Edit or delete your deficiency list notes",
-  "text": "On the Deficiencies tab, your own notes now have Edit and Delete. Edited notes show (edited); deleted ones show Note removed."
- },
- {
-  "date": "2026-12-16",
-  "audience": "all",
-  "title": "Customers can answer the deficiency list",
-  "text": "The Deficiencies tab has Response and Notes columns: customers mark each item (e.g. Fixed – ready for retest) and add notes, PFE replies, and a notice shows who updated it. The Monday email counts items ready for retest."
- },
- {
-  "date": "2026-12-16",
-  "audience": "admins",
-  "title": "Company on customer accounts",
-  "text": "Admin → Users has a Company box under each customer's name, used in deficiency list notices (\"Jon Smith with ABC Mechanical\")."
- },
- {
-  "date": "2026-12-16",
-  "audience": "all",
-  "title": "AI Review removed from Deficiencies",
-  "text": "The AI Review section is no longer on the Deficiencies tab. Refine on AI Tools still rewrites a deficiency, and the Notes tab keeps its AI Review."
- },
- {
-  "date": "2026-12-14",
-  "audience": "all",
-  "title": "Turn equipment on or off for a job",
-  "text": "A project's Rules tab now has Equipment on/off: switch a parent unit OFF (e.g. phase 1 work that's done) to leave it and everything under it out of that job's checklist and % complete."
- },
- {
-  "date": "2026-10-29",
-  "audience": "admins",
-  "title": "Starting item weights for every equipment type",
-  "text": "Every equipment type now has starting item weights (main reading counts most, nameplate and design data combined as Unit Data). Adjust them on Admin → Completion weights."
- },
- {
-  "date": "2026-10-29",
-  "audience": "admins",
-  "title": "Job % now follows the work per unit",
-  "text": "Admin → Completion weights: each equipment type has one number for how much work one unit is (points, or minutes). A job's % complete = work done ÷ total work from its own equipment, replacing the category shares. Types not set yet count 1."
- },
- {
-  "date": "2026-10-29",
-  "audience": "admins",
-  "title": "All completion weights on one page",
-  "text": "Admin → Completion weights now holds both levels: each category's share of the job, and (open a category, then an equipment type) its item weights, one row each. Add items, make or edit combined items like Unit Data, or remove one, then press Save."
- },
- {
-  "date": "2026-10-29",
-  "audience": "all",
-  "title": "AHU % now weighted by the work",
-  "text": "An AHU's % done now counts each item by how much work it is (Actual Airflow 43%, Unit Data 22%, Actual O/A 11%…), so filling in nameplate data no longer counts the same as taking airflow. Admins set the weights on Admin → Completion weights."
- },
- {
-  "date": "2026-10-28",
-  "audience": "admins",
-  "title": "Shorter customer rows on Users",
-  "text": "A customer's projects on Admin → Users now show as one button (e.g. \"3 projects\"); tap it for a searchable checklist, then press Save on the row."
- },
- {
-  "date": "2026-10-28",
-  "audience": "admins",
-  "title": "Customers can open deficiencies",
-  "text": "On the customer's Equipment checklist, tapping a unit's red open-items pill now shows those deficiencies (number, text, priority, who it's assigned to), including items on its fans, coils and grilles."
- },
- {
-  "date": "2026-10-28",
-  "audience": "admins",
-  "title": "Customer view: same % as yours",
-  "text": "Customers' equipment cards now show the same % complete as the staff cards. Their summary shows Last updated and Last deficiency list sent instead of Units done and Overall complete."
- },
- {
-  "date": "2026-10-27",
-  "audience": "all",
-  "title": "0 counts for sensor offsets",
-  "text": "On the temp, flow and pressure sensor sheets, an Offset of 0 counts as done again (0 = no offset needed). Everywhere else a 0 still counts as missing."
- },
- {
-  "date": "2026-10-26",
-  "audience": "all",
-  "title": "0 no longer counts as done",
-  "text": "A 0 in any field now counts as missing. BuildingStart fills averages and totals with 0 before readings are taken, so untested traverses and face velocity tests were showing complete. A design of 0 is treated like a blank design."
- },
- {
-  "date": "2026-10-23",
-  "audience": "all",
-  "title": "Tolerance checks round to whole %",
-  "text": "Out of tolerance now rounds % of design to a whole number before checking, like a TAB report: 110.4% counts as 110% (within ±10%), 110.5% as 111% (outside). Motor amps still flag anything over design."
- },
- {
-  "date": "2026-10-23",
-  "audience": "all",
-  "title": "Grilles show their unit",
-  "text": "Under each grille's tag you now see the unit it's on and its area (e.g. S-09 · VAV-1-04 · Level 1), on the checklist, Possible issues and AI Tools, so two grilles with the same tag can be told apart."
- },
- {
-  "date": "2026-10-22",
-  "audience": "all",
-  "title": "Grilles are now checked",
-  "text": "Supply outlets, return inlets and exhaust inlets are on the Equipment checklist (Area, Zone, Design Airflow, Final Reading and % Final Diff. required), and AI Tools → Out of tolerance lists every grille whose Final Reading is outside the Outlets & Inlets tolerance."
- },
- {
-  "date": "2026-10-22",
-  "audience": "admins",
-  "title": "Completion weights",
-  "text": "Admin → Completion weights sets how much of the job each equipment category is (e.g. outlets 40%, air handlers 30%). The overall % complete on the Projects list, Overview and Monday email now uses these shares."
- },
- {
-  "date": "2026-10-22",
-  "audience": "admins",
-  "title": "Simpler view for customers",
-  "text": "Customers now see only the main units on the Equipment checklist, each Done, In progress or Not started (counting its sub-items), with any open deficiencies, and a note that it updates when the tech syncs."
- },
- {
-  "date": "2026-10-22",
-  "audience": "all",
-  "title": "\"Units\" is now \"Items\"",
-  "text": "The counts on the Projects list, Overview and Equipment checklist now say items: each unit and each sub-item (fan, coil, filter…) counts as one. The numbers are the same."
- },
- {
-  "date": "2026-10-22",
-  "audience": "admins",
-  "title": "Default tolerances per equipment",
-  "text": "Admin → Settings now has a default + and − for each tolerance line (AHU supply, fan exhaust, pumps…), with one All equipment value for any line left blank."
- },
- {
-  "date": "2026-10-22",
-  "audience": "all",
-  "title": "Ductless: air ΔT now required",
-  "text": "Ductless split systems now need Actual Air ΔT DB Cooling filled in (BuildingStart's \"Act. Air ΔT - DB Cooling\"). It shows on the checklist after each job's next sync."
- },
- {
-  "date": "2026-10-17",
-  "audience": "all",
-  "title": "Spec tolerances found automatically",
-  "text": "When a job's documents are first read and no tolerances are set yet, Hitlist now finds the spec's tolerances on its own and saves them. Check them on the Rules / Tol. tab; tolerances already saved are never replaced."
- },
- {
-  "date": "2026-10-16",
-  "audience": "all",
-  "title": "Shorter Compare all answers",
-  "text": "Design values – Compare all now gives a few short lines above the table, highlights mismatched rows in red (with a count), and marks values that can't be compared directly as Check."
- },
- {
-  "date": "2026-10-13",
-  "audience": "all",
-  "title": "Training videos updated",
-  "text": "The training videos no longer have captions over the screen, and now explain what each Sync does, including finding the job's Dropbox documents on its own. The next chapter now starts about 2 seconds after one ends."
- },
- {
-  "date": "2026-10-13",
-  "audience": "all",
-  "title": "RPM as whole numbers",
-  "text": "RPM values (design, actual, motor and fan) now show as whole numbers with no comma, e.g. 1400, in Design values and AI answers."
- },
- {
-  "date": "2026-10-12",
-  "audience": "all",
-  "title": "Training videos",
-  "text": "A new 🎬 Training link in the top menu opens short narrated videos on every part of Hitlist, including putting it on your iPad and PC."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Clearer motor amps in Out of tolerance",
-  "text": "Motor amps now show every phase reading (the high one in red), the % of design, and the limit as \"up to X A\"."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Rules / Tol. tab layout",
-  "text": "A project's rules now sit in their own Rules card below Tolerances, with short instructions next to the title."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Design Tolerances on the Overview",
-  "text": "The Overview's Design Tolerances card shows the tolerance to use for each reading, with a tag on each group (From spec, Set by hand or Default) and the spec file and page they came from."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Overview headings",
-  "text": "The project Overview now has \"Project summary\" and \"Equipment\" headings, and each equipment card's bar matches its percentage."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Design values by source",
-  "text": "Suggestions → Design values now lets you pick BuildingStart, Drawings, Submittals, or Compare all (a side-by-side table that flags mismatches), including the unit's coils."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Search the Documents: a real conversation",
-  "text": "The AI now looks up what it needs itself (equipment list, readings, tolerance check, documents), asks you when a question is unclear, and you can reply to an answer to follow up."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Search the Documents reads deficiency lists",
-  "text": "Search the Documents now reads the Deficiency Reports folder (every deficiency list sent) instead of TAB Plan, so you can ask things like when an item was first reported."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Suggestions: Out of tolerance and What's left",
-  "text": "Search the Documents has a Suggestions list. New in it: Out of tolerance (airflow and water flow outside the project's tolerances as percent of design, and motor or heater amps above design, grouped by unit) and What's left to do (unfinished units by type)."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "New tolerance: FCUs, heat pumps, splits, unit heaters",
-  "text": "The Rules / Tol. tab has a new airflow tolerance for fan coils, heat pumps, split systems and unit heaters, used by the Out of tolerance check and the AI."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Exact tolerance checks in answers",
-  "text": "When you ask Search the Documents which units are outside tolerance, Hitlist now does the math itself and shows readings as percent of design (e.g. 108%, allowed 90–110%)."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Search the Documents knows BuildingStart",
-  "text": "Search the Documents now also uses each project's BuildingStart data, so you can ask things like \"does the design CFM entered for AHU-16 match the submittal?\" or \"how many VAVs are left on floor 3?\"."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Default tolerance ±10%",
-  "text": "Any tolerance a project hasn't set from its spec now uses the company default of ±10%, shown in grey as \"(default)\" on the Overview, the Equipment checklist and the Rules / Tol. tab."
- },
- {
-  "date": "2026-10-04",
-  "audience": "admins",
-  "title": "Admin → Settings",
-  "text": "A new Settings page in Admin holds the company default tolerance. Only admins can change it, and every change is logged."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "New project tabs",
-  "text": "A project's tabs now look like folder tabs, each with a small icon, and the open tab joins the page below."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Finished types stand out",
-  "text": "When an equipment type is 100% complete, its card shows a green bar, a green 100% and \"✓ All complete\"."
- },
- {
-  "date": "2026-10-04",
-  "audience": "all",
-  "title": "Lighter selected card",
-  "text": "The selected equipment type card on the checklist and rules pages is now pale blue with a blue border instead of solid navy, so its progress bar is easier to read."
- },
- {
-  "date": "2026-10-03",
-  "audience": "admins",
-  "title": "No duplicate projects",
-  "text": "Adding a project whose number is already on the list now asks if it's a second site on the same contract; the same number and name can't be added twice."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "% complete on Overview cards",
-  "text": "Each equipment type card on the Overview shows its % complete (required fields filled), and a new Overall complete card shows the whole project's %."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Tolerances on the Overview",
-  "text": "The Overview's Tolerances section is now a full-size card, closed until you tap it, with each group's + and − values easy to read."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Tolerances saved automatically",
-  "text": "When Search the Documents finds the spec's tolerances, they're saved to the project right away, with no extra button to press."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Tolerance on the checklist",
-  "text": "The Equipment checklist shows the project's tolerance for the selected kind of equipment under its name, when one is set."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Old document versions skipped",
-  "text": "Search the Documents no longer reads sub-folders like Older versions, Old, Superseded or Archive, so answers come from current documents."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Tolerances with + and −",
-  "text": "Tolerances are split by supply, return, exhaust and outside air (and max/min, pumps, coils), each with its own + and − percent. Values already entered carried over."
- },
- {
-  "date": "2026-10-03",
-  "audience": "admins",
-  "title": "Deleting a project removes everything",
-  "text": "Deleting a project now also removes its contacts, tolerances, AI suggestions and stored document text and questions. Dropbox itself is never touched."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Card colors",
-  "text": "Every card has a thin blue bar on top; equipment type cards turn green when that type is 100% complete."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Clearer buttons",
-  "text": "Buttons across Hitlist now look raised and tinted, so they're easy to tell apart from input boxes."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Last deficiency list sent",
-  "text": "Hitlist shows when each project's last deficiency list went out, from the newest file in its Dropbox Deficiency Reports folder: on the Overview and in the Monday email."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "Monday email: shorter, with possible issues",
-  "text": "The Monday email lists the 10 newest Hitlist changes (link to the rest) and shows each project's Possible issues count."
- },
- {
-  "date": "2026-10-03",
-  "audience": "all",
-  "title": "My projects stays on",
-  "text": "The My projects tick on the projects list is remembered on each device, so it's still on when you come back."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Search the Documents",
-  "text": "AI Tools → Search the Documents answers questions from the project's Dropbox specs, submittals, drawings and ASIs, with the file and page for each value. Tolerances can be filled in with one click."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Contacts: To / Cc and New email",
-  "text": "Set each contact to To or Cc, then press New email to open an Outlook email with everyone filled in. It replaces Copy all emails."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Menu button on phones",
-  "text": "On a phone held upright, the top bar's links, your name and Sign out are under the ☰ button at the top right."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Hitlist desktop app",
-  "text": "Install Hitlist on your Windows computer from Chrome or Edge so it opens in its own window. Steps are on the Help page."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Tab menu on smaller screens",
-  "text": "When a project's tabs don't fit on one line, like on an iPad held upright, they fold into one ☰ menu."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Contacts tab",
-  "text": "Each project has a Contacts tab to keep its deficiency-list email list. Each contact has a name, position, company, trade and email. Copy all emails copies everyone at once for Outlook."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "What's new in Hitlist",
-  "text": "The Monday email now starts with Hitlist changes from the last 30 days, and the Help page has a What's new section."
- },
- {
-  "date": "2026-10-02",
-  "audience": "admins",
-  "title": "Admin → What's new",
-  "text": "See every change, which ones go in Monday's email and to whom, and email yourself a preview."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "✨ AI Tools tab",
-  "text": "On each project, type, paste or dictate a rough deficiency or note (tap 🎤 on the iPad keyboard) and press Refine. Claude rewrites it the PFE way, ready to Copy into BuildingStart."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Completed column on the checklist",
-  "text": "The last column shows whether each unit is ticked Completed in BuildingStart (✓) or not (!). It doesn't count toward Done or % complete."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Project tolerances",
-  "text": "Enter the spec's ±% for AHUs, RTUs, fans, terminal units, outlets & inlets, pumps and coils on the Rules / Tol. tab. They show on the Overview and the AI uses them."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "\"Accepted\" deficiencies count as closed",
-  "text": "Items marked Accepted in BuildingStart now count as closed, like Fixed."
- },
- {
-  "date": "2026-10-02",
-  "audience": "all",
-  "title": "Fan sub-items: no sheave on direct drive",
-  "text": "Motor Sheave MFG is no longer asked for on direct-drive fans."
- },
- {
-  "date": "2026-10-01",
-  "audience": "all",
-  "title": "AI Review on Deficiencies and Notes",
-  "text": "Press ✨ AI Review to have Claude flag unclear deficiencies or notes and suggest clearer wording. Copy it into BuildingStart, or press Keep as is."
- },
- {
-  "date": "2026-10-01",
-  "audience": "all",
-  "title": "Notes tab",
-  "text": "Every note from BuildingStart, project notes first, then by unit. Units with a note get a blue row and a \"1 note\" tag on the checklist; tap it to read."
- },
- {
-  "date": "2026-10-01",
-  "audience": "all",
-  "title": "Server down banner",
-  "text": "If the server stops, an orange banner says so and syncs wait until it's back."
- },
- {
-  "date": "2026-10-01",
-  "audience": "admins",
-  "title": "Users page: Send welcome and Last used",
-  "text": "Resend the welcome email to anyone on the list, see the last day each person opened the app, and every sign-in is logged on the SignIns tab of the Google Sheet."
- },
- {
-  "date": "2026-09-29",
-  "audience": "all",
-  "title": "Tap to read deficiencies on the checklist",
-  "text": "Tap the red \"1 open\" tag on a unit to read its open deficiencies (works on the iPad). The tag now sits under the unit name so long names can't hide it."
- },
- {
-  "date": "2026-09-29",
-  "audience": "all",
-  "title": "Possible issues grouped by equipment",
-  "text": "On the Overview, units ticked Completed with required fields empty are grouped by equipment type, with Show all."
- },
- {
-  "date": "2026-09-28",
-  "audience": "all",
-  "title": "More equipment types",
-  "text": "Heating coils, Coil Test, Pressure Sensors, Boilers, Duct Traverses, Face Velocity Tests and Autoflow Valves are now checked."
- },
- {
-  "date": "2026-09-28",
-  "audience": "all",
-  "title": "Last sync shows calendar days",
-  "text": "Last sync now reads Today, Yesterday or days ago by date, so last night's sync no longer shows as Today."
- }
+  {
+    "date": "2026-12-30",
+    "audience": "all",
+    "title": "Deficiency emails open a live list",
+    "text": "The email now has an \"Open the live deficiency list\" button. Contacts see the open items with photos and can pick a response and add notes there, no sign-in needed."
+  },
+  {
+    "date": "2026-12-30",
+    "audience": "all",
+    "title": "Deficiency emails: to-do list",
+    "text": "The Deficiency emails box on each project's Contacts tab has a setup checklist: a green check for each step done and a red X for each one left."
+  },
+  {
+    "date": "2026-12-30",
+    "audience": "all",
+    "title": "AI Review removed from the Notes tab",
+    "text": "The Notes tab no longer has AI Review. Refine on the AI Tools tab still helps word a note."
+  },
+  {
+    "date": "2026-12-30",
+    "audience": "all",
+    "title": "Getting started with deficiency emails",
+    "text": "The Deficiency emails box on each project's Contacts tab has a Getting started link: the setup steps (ticked off where the project already is), how the live deficiency list works, and what Create new deficiency list (PDF) → Dropbox does."
+  },
+  {
+    "date": "2026-12-30",
+    "audience": "all",
+    "title": "Button renamed: Create new deficiency list (PDF) → Dropbox",
+    "text": "On the Deficiencies tab, \"Build the deficiency list report\" is now \"Create new deficiency list (PDF) → Dropbox\", with a ? next to it that explains what it does. It doesn't email anyone."
+  },
+  {
+    "date": "2026-12-30",
+    "audience": "all",
+    "title": "Deficiency emails start Off; shorter Monday email",
+    "text": "Automatic deficiency emails are now Off for every project until its tech turns them on (Contacts tab). The Monday email shows one short line per project about them, and nothing while they're switched off."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "Your syncs decide when deficiency emails go",
+    "text": "The server no longer syncs projects on Mondays for deficiency emails. Your syncs line up the next email (shown on the Contacts tab); that morning only the projects that are due get their report built and sent at 7 AM."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "\"Punch list\" is now \"deficiency list\"",
+    "text": "Hitlist now says deficiency list, deficiency emails and deficiencies everywhere (buttons, Help, emails and the Monday email) instead of punch list, punch emails and punch items."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "Automatic deficiency list emails (switched off to start)",
+    "text": "Hitlist can email the deficiency list to each project's contacts from the tech's Outlook, Mondays at 7 AM when there are new items, with follow-ups. The Contacts tab shows the log, who viewed it, and Send me a preview. Nothing goes to customers until an admin switches it on."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "Connect your Outlook for deficiency list emails",
+    "text": "New My account page (top menu): connect your work Outlook once so the deficiency list emails for your projects go to customers from you. Each project's Contacts tab shows the Deficiency emails setting (Weekly, Daily, Follow-ups only or Off)."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "Download the deficiency list PDF",
+    "text": "The Deficiencies tab has a Download the deficiency list (PDF) button with the latest deficiency report (the original from BuildingStart). Customers can use it too."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "Create a new deficiency report PDF from Hitlist",
+    "text": "The Deficiencies tab has a Create new deficiency list (PDF) → Dropbox button: the server syncs, has BuildingStart build the Deficiency Report, checks it and saves it to the project's Dropbox Deficiency Reports folder, so there's no downloading and moving it by hand."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "Photos on the deficiency list",
+    "text": "Deficiencies on the Deficiencies tab now show the photos from the latest deficiency report saved in the project's Dropbox Deficiency Reports folder. Tap one to see it full size; customers see them too."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "admins",
+    "title": "Hitlist emails from your work Outlook",
+    "text": "Admin → Settings has an Email sender card: connect your Outlook and Hitlist's emails (sign-in codes, welcome emails, Monday email) come from your work address instead of Gmail, so customers' email systems don't block them."
+  },
+  {
+    "date": "2026-12-17",
+    "audience": "all",
+    "title": "Edit or delete your deficiency list notes",
+    "text": "On the Deficiencies tab, your own notes now have Edit and Delete. Edited notes show (edited); deleted ones show Note removed."
+  },
+  {
+    "date": "2026-12-16",
+    "audience": "all",
+    "title": "Customers can answer the deficiency list",
+    "text": "The Deficiencies tab has Response and Notes columns: customers mark each item (e.g. Fixed – ready for retest) and add notes, PFE replies, and a notice shows who updated it. The Monday email counts items ready for retest."
+  },
+  {
+    "date": "2026-12-16",
+    "audience": "admins",
+    "title": "Company on customer accounts",
+    "text": "Admin → Users has a Company box under each customer's name, used in deficiency list notices (\"Jon Smith with ABC Mechanical\")."
+  },
+  {
+    "date": "2026-12-16",
+    "audience": "all",
+    "title": "AI Review removed from Deficiencies",
+    "text": "The AI Review section is no longer on the Deficiencies tab. Refine on AI Tools still rewrites a deficiency, and the Notes tab keeps its AI Review."
+  },
+  {
+    "date": "2026-12-14",
+    "audience": "all",
+    "title": "Turn equipment on or off for a job",
+    "text": "A project's Rules tab now has Equipment on/off: switch a parent unit OFF (e.g. phase 1 work that's done) to leave it and everything under it out of that job's checklist and % complete."
+  },
+  {
+    "date": "2026-10-29",
+    "audience": "admins",
+    "title": "Starting item weights for every equipment type",
+    "text": "Every equipment type now has starting item weights (main reading counts most, nameplate and design data combined as Unit Data). Adjust them on Admin → Completion weights."
+  },
+  {
+    "date": "2026-10-29",
+    "audience": "admins",
+    "title": "Job % now follows the work per unit",
+    "text": "Admin → Completion weights: each equipment type has one number for how much work one unit is (points, or minutes). A job's % complete = work done ÷ total work from its own equipment, replacing the category shares. Types not set yet count 1."
+  },
+  {
+    "date": "2026-10-29",
+    "audience": "admins",
+    "title": "All completion weights on one page",
+    "text": "Admin → Completion weights now holds both levels: each category's share of the job, and (open a category, then an equipment type) its item weights, one row each. Add items, make or edit combined items like Unit Data, or remove one, then press Save."
+  },
+  {
+    "date": "2026-10-29",
+    "audience": "all",
+    "title": "AHU % now weighted by the work",
+    "text": "An AHU's % done now counts each item by how much work it is (Actual Airflow 43%, Unit Data 22%, Actual O/A 11%…), so filling in nameplate data no longer counts the same as taking airflow. Admins set the weights on Admin → Completion weights."
+  },
+  {
+    "date": "2026-10-28",
+    "audience": "admins",
+    "title": "Shorter customer rows on Users",
+    "text": "A customer's projects on Admin → Users now show as one button (e.g. \"3 projects\"); tap it for a searchable checklist, then press Save on the row."
+  },
+  {
+    "date": "2026-10-28",
+    "audience": "admins",
+    "title": "Customers can open deficiencies",
+    "text": "On the customer's Equipment checklist, tapping a unit's red open-items pill now shows those deficiencies (number, text, priority, who it's assigned to), including items on its fans, coils and grilles."
+  },
+  {
+    "date": "2026-10-28",
+    "audience": "admins",
+    "title": "Customer view: same % as yours",
+    "text": "Customers' equipment cards now show the same % complete as the staff cards. Their summary shows Last updated and Last deficiency list sent instead of Units done and Overall complete."
+  },
+  {
+    "date": "2026-10-27",
+    "audience": "all",
+    "title": "0 counts for sensor offsets",
+    "text": "On the temp, flow and pressure sensor sheets, an Offset of 0 counts as done again (0 = no offset needed). Everywhere else a 0 still counts as missing."
+  },
+  {
+    "date": "2026-10-26",
+    "audience": "all",
+    "title": "0 no longer counts as done",
+    "text": "A 0 in any field now counts as missing. BuildingStart fills averages and totals with 0 before readings are taken, so untested traverses and face velocity tests were showing complete. A design of 0 is treated like a blank design."
+  },
+  {
+    "date": "2026-10-23",
+    "audience": "all",
+    "title": "Tolerance checks round to whole %",
+    "text": "Out of tolerance now rounds % of design to a whole number before checking, like a TAB report: 110.4% counts as 110% (within ±10%), 110.5% as 111% (outside). Motor amps still flag anything over design."
+  },
+  {
+    "date": "2026-10-23",
+    "audience": "all",
+    "title": "Grilles show their unit",
+    "text": "Under each grille's tag you now see the unit it's on and its area (e.g. S-09 · VAV-1-04 · Level 1), on the checklist, Possible issues and AI Tools, so two grilles with the same tag can be told apart."
+  },
+  {
+    "date": "2026-10-22",
+    "audience": "all",
+    "title": "Grilles are now checked",
+    "text": "Supply outlets, return inlets and exhaust inlets are on the Equipment checklist (Area, Zone, Design Airflow, Final Reading and % Final Diff. required), and AI Tools → Out of tolerance lists every grille whose Final Reading is outside the Outlets & Inlets tolerance."
+  },
+  {
+    "date": "2026-10-22",
+    "audience": "admins",
+    "title": "Completion weights",
+    "text": "Admin → Completion weights sets how much of the job each equipment category is (e.g. outlets 40%, air handlers 30%). The overall % complete on the Projects list, Overview and Monday email now uses these shares."
+  },
+  {
+    "date": "2026-10-22",
+    "audience": "admins",
+    "title": "Simpler view for customers",
+    "text": "Customers now see only the main units on the Equipment checklist, each Done, In progress or Not started (counting its sub-items), with any open deficiencies, and a note that it updates when the tech syncs."
+  },
+  {
+    "date": "2026-10-22",
+    "audience": "all",
+    "title": "\"Units\" is now \"Items\"",
+    "text": "The counts on the Projects list, Overview and Equipment checklist now say items: each unit and each sub-item (fan, coil, filter…) counts as one. The numbers are the same."
+  },
+  {
+    "date": "2026-10-22",
+    "audience": "admins",
+    "title": "Default tolerances per equipment",
+    "text": "Admin → Settings now has a default + and − for each tolerance line (AHU supply, fan exhaust, pumps…), with one All equipment value for any line left blank."
+  },
+  {
+    "date": "2026-10-22",
+    "audience": "all",
+    "title": "Ductless: air ΔT now required",
+    "text": "Ductless split systems now need Actual Air ΔT DB Cooling filled in (BuildingStart's \"Act. Air ΔT - DB Cooling\"). It shows on the checklist after each job's next sync."
+  },
+  {
+    "date": "2026-10-17",
+    "audience": "all",
+    "title": "Spec tolerances found automatically",
+    "text": "When a job's documents are first read and no tolerances are set yet, Hitlist now finds the spec's tolerances on its own and saves them. Check them on the Rules / Tol. tab; tolerances already saved are never replaced."
+  },
+  {
+    "date": "2026-10-16",
+    "audience": "all",
+    "title": "Shorter Compare all answers",
+    "text": "Design values – Compare all now gives a few short lines above the table, highlights mismatched rows in red (with a count), and marks values that can't be compared directly as Check."
+  },
+  {
+    "date": "2026-10-13",
+    "audience": "all",
+    "title": "Training videos updated",
+    "text": "The training videos no longer have captions over the screen, and now explain what each Sync does, including finding the job's Dropbox documents on its own. The next chapter now starts about 2 seconds after one ends."
+  },
+  {
+    "date": "2026-10-13",
+    "audience": "all",
+    "title": "RPM as whole numbers",
+    "text": "RPM values (design, actual, motor and fan) now show as whole numbers with no comma, e.g. 1400, in Design values and AI answers."
+  },
+  {
+    "date": "2026-10-12",
+    "audience": "all",
+    "title": "Training videos",
+    "text": "A new 🎬 Training link in the top menu opens short narrated videos on every part of Hitlist, including putting it on your iPad and PC."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Clearer motor amps in Out of tolerance",
+    "text": "Motor amps now show every phase reading (the high one in red), the % of design, and the limit as \"up to X A\"."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Rules / Tol. tab layout",
+    "text": "A project's rules now sit in their own Rules card below Tolerances, with short instructions next to the title."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Design Tolerances on the Overview",
+    "text": "The Overview's Design Tolerances card shows the tolerance to use for each reading, with a tag on each group (From spec, Set by hand or Default) and the spec file and page they came from."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Overview headings",
+    "text": "The project Overview now has \"Project summary\" and \"Equipment\" headings, and each equipment card's bar matches its percentage."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Design values by source",
+    "text": "Suggestions → Design values now lets you pick BuildingStart, Drawings, Submittals, or Compare all (a side-by-side table that flags mismatches), including the unit's coils."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Search the Documents: a real conversation",
+    "text": "The AI now looks up what it needs itself (equipment list, readings, tolerance check, documents), asks you when a question is unclear, and you can reply to an answer to follow up."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Search the Documents reads deficiency lists",
+    "text": "Search the Documents now reads the Deficiency Reports folder (every deficiency list sent) instead of TAB Plan, so you can ask things like when an item was first reported."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Suggestions: Out of tolerance and What's left",
+    "text": "Search the Documents has a Suggestions list. New in it: Out of tolerance (airflow and water flow outside the project's tolerances as percent of design, and motor or heater amps above design, grouped by unit) and What's left to do (unfinished units by type)."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "New tolerance: FCUs, heat pumps, splits, unit heaters",
+    "text": "The Rules / Tol. tab has a new airflow tolerance for fan coils, heat pumps, split systems and unit heaters, used by the Out of tolerance check and the AI."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Exact tolerance checks in answers",
+    "text": "When you ask Search the Documents which units are outside tolerance, Hitlist now does the math itself and shows readings as percent of design (e.g. 108%, allowed 90–110%)."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Search the Documents knows BuildingStart",
+    "text": "Search the Documents now also uses each project's BuildingStart data, so you can ask things like \"does the design CFM entered for AHU-16 match the submittal?\" or \"how many VAVs are left on floor 3?\"."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Default tolerance ±10%",
+    "text": "Any tolerance a project hasn't set from its spec now uses the company default of ±10%, shown in grey as \"(default)\" on the Overview, the Equipment checklist and the Rules / Tol. tab."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "admins",
+    "title": "Admin → Settings",
+    "text": "A new Settings page in Admin holds the company default tolerance. Only admins can change it, and every change is logged."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "New project tabs",
+    "text": "A project's tabs now look like folder tabs, each with a small icon, and the open tab joins the page below."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Finished types stand out",
+    "text": "When an equipment type is 100% complete, its card shows a green bar, a green 100% and \"✓ All complete\"."
+  },
+  {
+    "date": "2026-10-04",
+    "audience": "all",
+    "title": "Lighter selected card",
+    "text": "The selected equipment type card on the checklist and rules pages is now pale blue with a blue border instead of solid navy, so its progress bar is easier to read."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "admins",
+    "title": "No duplicate projects",
+    "text": "Adding a project whose number is already on the list now asks if it's a second site on the same contract; the same number and name can't be added twice."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "% complete on Overview cards",
+    "text": "Each equipment type card on the Overview shows its % complete (required fields filled), and a new Overall complete card shows the whole project's %."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Tolerances on the Overview",
+    "text": "The Overview's Tolerances section is now a full-size card, closed until you tap it, with each group's + and − values easy to read."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Tolerances saved automatically",
+    "text": "When Search the Documents finds the spec's tolerances, they're saved to the project right away, with no extra button to press."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Tolerance on the checklist",
+    "text": "The Equipment checklist shows the project's tolerance for the selected kind of equipment under its name, when one is set."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Old document versions skipped",
+    "text": "Search the Documents no longer reads sub-folders like Older versions, Old, Superseded or Archive, so answers come from current documents."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Tolerances with + and −",
+    "text": "Tolerances are split by supply, return, exhaust and outside air (and max/min, pumps, coils), each with its own + and − percent. Values already entered carried over."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "admins",
+    "title": "Deleting a project removes everything",
+    "text": "Deleting a project now also removes its contacts, tolerances, AI suggestions and stored document text and questions. Dropbox itself is never touched."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Card colors",
+    "text": "Every card has a thin blue bar on top; equipment type cards turn green when that type is 100% complete."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Clearer buttons",
+    "text": "Buttons across Hitlist now look raised and tinted, so they're easy to tell apart from input boxes."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Last deficiency list sent",
+    "text": "Hitlist shows when each project's last deficiency list went out, from the newest file in its Dropbox Deficiency Reports folder: on the Overview and in the Monday email."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "Monday email: shorter, with possible issues",
+    "text": "The Monday email lists the 10 newest Hitlist changes (link to the rest) and shows each project's Possible issues count."
+  },
+  {
+    "date": "2026-10-03",
+    "audience": "all",
+    "title": "My projects stays on",
+    "text": "The My projects tick on the projects list is remembered on each device, so it's still on when you come back."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Search the Documents",
+    "text": "AI Tools → Search the Documents answers questions from the project's Dropbox specs, submittals, drawings and ASIs, with the file and page for each value. Tolerances can be filled in with one click."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Contacts: To / Cc and New email",
+    "text": "Set each contact to To or Cc, then press New email to open an Outlook email with everyone filled in. It replaces Copy all emails."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Menu button on phones",
+    "text": "On a phone held upright, the top bar's links, your name and Sign out are under the ☰ button at the top right."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Hitlist desktop app",
+    "text": "Install Hitlist on your Windows computer from Chrome or Edge so it opens in its own window. Steps are on the Help page."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Tab menu on smaller screens",
+    "text": "When a project's tabs don't fit on one line, like on an iPad held upright, they fold into one ☰ menu."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Contacts tab",
+    "text": "Each project has a Contacts tab to keep its deficiency-list email list. Each contact has a name, position, company, trade and email. Copy all emails copies everyone at once for Outlook."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "What's new in Hitlist",
+    "text": "The Monday email now starts with Hitlist changes from the last 30 days, and the Help page has a What's new section."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "admins",
+    "title": "Admin → What's new",
+    "text": "See every change, which ones go in Monday's email and to whom, and email yourself a preview."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "✨ AI Tools tab",
+    "text": "On each project, type, paste or dictate a rough deficiency or note (tap 🎤 on the iPad keyboard) and press Refine. Claude rewrites it the PFE way, ready to Copy into BuildingStart."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Completed column on the checklist",
+    "text": "The last column shows whether each unit is ticked Completed in BuildingStart (✓) or not (!). It doesn't count toward Done or % complete."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Project tolerances",
+    "text": "Enter the spec's ±% for AHUs, RTUs, fans, terminal units, outlets & inlets, pumps and coils on the Rules / Tol. tab. They show on the Overview and the AI uses them."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "\"Accepted\" deficiencies count as closed",
+    "text": "Items marked Accepted in BuildingStart now count as closed, like Fixed."
+  },
+  {
+    "date": "2026-10-02",
+    "audience": "all",
+    "title": "Fan sub-items: no sheave on direct drive",
+    "text": "Motor Sheave MFG is no longer asked for on direct-drive fans."
+  },
+  {
+    "date": "2026-10-01",
+    "audience": "all",
+    "title": "AI Review on Deficiencies and Notes",
+    "text": "Press ✨ AI Review to have Claude flag unclear deficiencies or notes and suggest clearer wording. Copy it into BuildingStart, or press Keep as is."
+  },
+  {
+    "date": "2026-10-01",
+    "audience": "all",
+    "title": "Notes tab",
+    "text": "Every note from BuildingStart, project notes first, then by unit. Units with a note get a blue row and a \"1 note\" tag on the checklist; tap it to read."
+  },
+  {
+    "date": "2026-10-01",
+    "audience": "all",
+    "title": "Server down banner",
+    "text": "If the server stops, an orange banner says so and syncs wait until it's back."
+  },
+  {
+    "date": "2026-10-01",
+    "audience": "admins",
+    "title": "Users page: Send welcome and Last used",
+    "text": "Resend the welcome email to anyone on the list, see the last day each person opened the app, and every sign-in is logged on the SignIns tab of the Google Sheet."
+  },
+  {
+    "date": "2026-09-29",
+    "audience": "all",
+    "title": "Tap to read deficiencies on the checklist",
+    "text": "Tap the red \"1 open\" tag on a unit to read its open deficiencies (works on the iPad). The tag now sits under the unit name so long names can't hide it."
+  },
+  {
+    "date": "2026-09-29",
+    "audience": "all",
+    "title": "Possible issues grouped by equipment",
+    "text": "On the Overview, units ticked Completed with required fields empty are grouped by equipment type, with Show all."
+  },
+  {
+    "date": "2026-09-28",
+    "audience": "all",
+    "title": "More equipment types",
+    "text": "Heating coils, Coil Test, Pressure Sensors, Boilers, Duct Traverses, Face Velocity Tests and Autoflow Valves are now checked."
+  },
+  {
+    "date": "2026-09-28",
+    "audience": "all",
+    "title": "Last sync shows calendar days",
+    "text": "Last sync now reads Today, Yesterday or days ago by date, so last night's sync no longer shows as Today."
+  }
 ]
