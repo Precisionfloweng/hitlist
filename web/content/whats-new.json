@@ -2,6 +2,12 @@
   {
     "date": "2026-12-30",
     "audience": "all",
+    "title": "Deficiencies summary in a drop-down",
+    "text": "The four summary boxes (by priority, role, contact and status) on the Deficiencies tab are now inside a \"Summary\" drop-down; click it to open them."
+  },
+  {
+    "date": "2026-12-30",
+    "audience": "all",
     "title": "Deficiency emails open a live list",
     "text": "The email now has an \"Open the live deficiency list\" button. Contacts see the open items with photos and can pick a response and add notes there, no sign-in needed."
   },

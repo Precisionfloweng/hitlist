@@ -817,3 +817,9 @@ button.linkish.pr-add { font-size: 12px; font-weight: 600; color: #1f5fa8; }
 .gs-list .gs-ok span { background: #e6f4ea; color: #1e8a43; border: 1px solid #9fd4b2; }
 .gs-list .gs-no span { background: #fdecea; color: #c62828; border: 1px solid #f1b0ab; }
 .gs-list .gs-no { color: #3b4656; }
+/* Deficiencies tab: the four summary boxes sit in a closed drop-down */
+.card.def-summary { border-top: 1px solid var(--line); padding: 12px 14px; margin: 12px 0; }
+.def-summary > summary { cursor: pointer; list-style: none; user-select: none; }
+.def-summary > summary::-webkit-details-marker { display: none; }
+.def-summary > summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--muted, #6b7380); transition: transform .15s; }
+.def-summary[open] > summary::before { transform: rotate(90deg); }

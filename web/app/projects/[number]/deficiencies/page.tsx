@@ -23,6 +23,9 @@ export default async function DeficienciesPage({ params }: { params: Promise<{ n
   const { project: p, deficiencies } = data;
   const group = (g: string) => deficiencies.filter((d) => d.group === g)
     .map((d) => ({ value: d.value, count: Number(d.count) })).sort((a, b) => b.count - a.count);
+  const sum = (g: string) => group(g).reduce((t, r) => t + r.count, 0);
+  const totalCount = sum("status");
+  const openCount = results ? results.deficiencies.filter((d) => d.open).length : sum("open_priority");
 
   return (
     <>
@@ -32,12 +35,15 @@ export default async function DeficienciesPage({ params }: { params: Promise<{ n
         <PunchNotice rows={activity} customer={user.role === "customer"} project={number} onList />
         {p.lastSync ? (
           <>
-            <div className="two">
-              <Breakdown title="Open by priority" rows={group("open_priority")} />
-              <Breakdown title="Open by contractor role" rows={group("open_role")} />
-              <Breakdown title="Open by assigned contact" rows={group("open_contact")} />
-              <Breakdown title="All by status" rows={group("status")} showTotal />
-            </div>
+            <details className="card def-summary">
+              <summary><b>Summary</b> <span className="muted">({openCount} open · {totalCount} total)</span></summary>
+              <div className="two" style={{ marginTop: 12 }}>
+                <Breakdown title="Open by priority" rows={group("open_priority")} />
+                <Breakdown title="Open by contractor role" rows={group("open_role")} />
+                <Breakdown title="Open by assigned contact" rows={group("open_contact")} />
+                <Breakdown title="All by status" rows={group("status")} showTotal />
+              </div>
+            </details>
             {canEdit(user) && <ReportButton project={number} initial={report} />}
             {pdf && (
               <div className="card pdf-card">
