@@ -156,7 +156,6 @@ export default async function HelpPage() {
         <section id="notes">
           <h2>Notes</h2>
           <p>The <b>Notes</b> tab lists every note entered in BuildingStart for the project: <b>Project notes</b> (not tied to a unit) first, then <b>Notes by unit</b>. Notes update on each <b>Sync</b>. To add or change a note, do it in BuildingStart. Customers don&apos;t see notes.</p>
-          <p><b>AI Review</b> (techs and admins) on the Notes tab has Claude flag notes that are unclear or have spelling or grammar problems and suggests clearer wording. <b>Copy</b> it into the note in BuildingStart, or press <b>Keep as is</b>.</p>
         </section>
 
         <section id="contacts">
@@ -188,7 +187,7 @@ export default async function HelpPage() {
 
         <section id="ai">
           <h2>AI Tools</h2>
-          <p>On a project&apos;s <b>✨ AI Tools</b> tab, choose <b>Deficiency</b> or <b>Note</b>, pick the unit if you like, and type, paste or dictate what you found (rough is fine; tap 🎤 on the iPad keyboard to talk). Press <b>Refine</b> and Claude rewrites it the PFE way, using the same rules as AI Review and the project&apos;s tolerances. Edit it if needed, fill in any <b>___</b>, press <b>Copy</b> and paste it into BuildingStart. Nothing you type there is saved.</p>
+          <p>On a project&apos;s <b>✨ AI Tools</b> tab, choose <b>Deficiency</b> or <b>Note</b>, pick the unit if you like, and type, paste or dictate what you found (rough is fine; tap 🎤 on the iPad keyboard to talk). Press <b>Refine</b> and Claude rewrites it the PFE way, using the project&apos;s tolerances. Edit it if needed, fill in any <b>___</b>, press <b>Copy</b> and paste it into BuildingStart. Nothing you type there is saved.</p>
           <h3>Search the Documents</h3>
           <p>Below Refine, <b>Search the Documents</b> answers questions from the project&apos;s Dropbox folder and its <b>BuildingStart data</b> (every design and actual value entered, as of the last sync). It reads the <b>Drawings and Specs</b>, <b>Submittal</b>, <b>ASIs and RFIs</b>, <b>Change Orders</b> and <b>Deficiency Reports</b> folders (every deficiency list sent, so you can ask things like <i>When did we first report VAV-2-14?</i>); the other folders are left alone, and Hitlist can only read Dropbox, never change it.</p>
           <ul>

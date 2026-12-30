@@ -2,6 +2,12 @@
  {
   "date": "2026-12-30",
   "audience": "all",
+  "title": "AI Review removed from the Notes tab",
+  "text": "The Notes tab no longer has AI Review. Refine on the AI Tools tab still helps word a note."
+ },
+ {
+  "date": "2026-12-30",
+  "audience": "all",
   "title": "Getting started with deficiency emails",
   "text": "The Deficiency emails box on each project's Contacts tab has a Getting started link: the setup steps (ticked off where the project already is), how the live deficiency list works, and what Create new deficiency list (PDF) → Dropbox does."
  },
