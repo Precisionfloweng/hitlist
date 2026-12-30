@@ -36,11 +36,6 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
     if (!r.ok) { setMode(old); setMsg({ text: (await r.json().catch(() => ({}))).error || "Couldn't save", ok: false }); return; }
     setMsg({ text: "Saved", ok: true });
   }
-  const who = sender.user
-    ? sender.connected
-      ? <span><span className="pill ok">✓</span> {sender.user.name} ({sender.mailbox})</span>
-      : <span><b>{sender.user.name}</b> <span className="error" style={{ fontSize: 13 }}>hasn&apos;t connected their Outlook yet</span>{isMe && <> · <a href="/account#email">Connect it now</a></>}</span>
-    : <span className="error" style={{ fontSize: 13 }}>{sender.tech ? `No Hitlist user named "${sender.tech}" (the project's Tech)` : "This project has no Tech set"}, so nothing can be sent.</span>;
   return (
     <div className="card punch-emails">
       <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -67,10 +62,6 @@ export default function PunchEmailsCard({ project, mode: initial, sender, live, 
         ))}
       </ul>
       <div className="muted" style={{ fontSize: 13, marginTop: 6, display: "grid", gap: 3 }}>
-        <div>Next: {mode === "off" ? "nothing: automatic emails are off for this project. Pick Weekly or Daily above to turn them on." : due ? <b style={{ color: "#1f4e79" }}>{due}{live ? "" : " (would send: switched off)"}</b>
-          : "nothing due. Sync after adding new deficiencies in BuildingStart and the next email lines up here."}</div>
-        <div>From: {who}</div>
-        <div>To: the {recipients} contact{recipients === 1 ? "" : "s"} below marked <b>on list</b> (each as To or Cc), with the deficiency list PDF attached.</div>
         {!live && <div><span className="pill gray">Not sending yet</span> Automatic deficiency emails are turned off company-wide until an admin turns them on (Admin → Settings).</div>}
       </div>
     </div>
