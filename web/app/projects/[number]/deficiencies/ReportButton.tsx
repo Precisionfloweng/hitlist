@@ -29,7 +29,7 @@ export default function ReportButton({ project, initial }: { project: string; in
   return (
     <div className="card report-card">
       <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <button className="primary" disabled={active} onClick={start}>📄 {active ? "Creating the deficiency list…" : "Create new deficiency list (PDF) → Dropbox"}</button>
+        <button className="btn" disabled={active} onClick={start}>📄 {active ? "Creating the deficiency list…" : "Create new deficiency list (PDF) → Dropbox"}</button>
         <span className="qtip">
           <button type="button" className="qtip-btn" aria-label="What does Create new deficiency list do?" aria-expanded={tip}
             onClick={() => setTip(!tip)}>?</button>

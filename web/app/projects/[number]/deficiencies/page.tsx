@@ -38,13 +38,13 @@ export default async function DeficienciesPage({ params }: { params: Promise<{ n
               <Breakdown title="Open by assigned contact" rows={group("open_contact")} />
               <Breakdown title="All by status" rows={group("status")} showTotal />
             </div>
+            {canEdit(user) && <ReportButton project={number} initial={report} />}
             {pdf && (
               <div className="card pdf-card">
                 <a className="btn" href={`/api/punch-report/${encodeURIComponent(number)}`} download style={{ textDecoration: "none" }}>⬇ Download the deficiency list (PDF)</a>
                 <span className="muted">{pdf.name}{pdf.date ? ` · report from ${new Date(pdf.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}` : ""}</span>
               </div>
             )}
-            {canEdit(user) && <ReportButton project={number} initial={report} />}
             {results ? <DeficiencyList items={results.deficiencies} project={number} activity={activity} photos={photos}
               me={{ role: user.role, email: user.email, canRespond: user.role === "customer" || user.role === "admin", canNote: user.role !== "viewer" }} /> :
               <p className="muted">The full list appears after the next sync.</p>}
