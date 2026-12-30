@@ -24,8 +24,7 @@ export default function GettingStarted({ onClose, connected, senderName, isMe, r
         <p className="muted" style={{ margin: "0 0 12px" }}>Hitlist can email this project&apos;s deficiency list to the customer for you, from your own Outlook. Set it up once:</p>
         <ol className="gs-steps">
           <Step n={1} done={connected} title="Connect your Outlook">
-            {connected ? <>{senderName}&apos;s Outlook is connected, so the emails come from their address and replies go back to them. </> : null}
-            The project&apos;s tech does this once{isMe || !senderName ? "" : ` (${senderName}, on their own sign-in)`}: open <a href="/account#email">My account</a> in the top menu,
+            The project&apos;s tech does this once: open <a href="/account#email">My account</a> in the top menu,
             click <b>Connect my Outlook</b>, sign in with your work email, and click <b>Accept</b>. Microsoft&apos;s screen says &quot;This application is not
             published by Microsoft&quot;; that&apos;s normal. Back in Hitlist, <b>Send me a test email</b> checks it worked.
           </Step>
