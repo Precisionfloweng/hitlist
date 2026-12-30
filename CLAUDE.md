@@ -143,7 +143,7 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
 ## Automatic punch emails
 - Each project's tech sends from their own Outlook: My account page (/account, `MyOutlook.tsx`, staff) → /api/outlook/start?next=/account
   (cookie outlook_next; callback returns there). `lib/punchEmail.ts`: `senderFor(tech)` (Users by full/first name or email, staff,
-  active), `senderStatus`, `setPunchMode`. Projects column punch_emails (blank = weekly | daily | followups | off), Contacts tab
+  active), `senderStatus`, `setPunchMode`. Projects column punch_emails (blank = OFF, the default for all projects (Rick 2026-12-30: techs turn them on) | weekly | daily | followups), Contacts tab
   `PunchEmailsCard.tsx`, POST /api/punch-emails. Settings punch_emails_live = "on" is the company-wide master switch (off to start).
   Recipients = Contacts marked on list, each To or Cc.
 - Worker `hitlist/punchmail.py` (`decide`: new items since the last sent email's item_ids → "new" (weekly/daily); Mondays, nothing
@@ -155,11 +155,13 @@ Plan and decisions: the "Project Hitlist — Conversion Plan" doc in the Project
   `process_punch_job` (no sync): `_download_report`, the report's Issue IDs are the current list (refuses if most are closed in the
   last sync = filter changed), decide again with them (nothing due → no email), `_save_report_files`, results/punch_pending/<key>.json,
   at/after 7 AM POST /api/worker/punch-email/{key}; after a send punch_due is recomputed. Sheet tab PunchEmails (status sent |
-  failed | would_send | flag; views, viewed_by). Contacts tab card shows "Next: <punch_due>"; Monday email lists them.
+  failed | would_send | flag; views, viewed_by). Contacts tab card shows "Next: <punch_due>". Monday email (`summary.punch_notes` = ONE short line per project, `_punch_table`):
+  techs get nothing while the master switch is off; when on, their projects that are on + one line naming their projects that are off
+  (`_off_line`); admins get the table always. Rick: less is more in the techs' Monday email.
 - Web `lib/punchSend.ts`: `sendPunchEmail` (sender = tech's Outlook, To/Cc from Contacts, PDF from `reportPdf` attached if ≤3 MB
   (Mail.Send only allows small attachments), `buildEmail`, logs every send), `linkToken`/`readToken` (HMAC of key+log id),
   `recordView`. Public /p/[token] (60 days; "Who's viewing?" names of that email's contacts, remembered in a cookie; /pdf, /view),
-  Contacts tab `PunchLogCard` (+ POST /api/punch-preview to yourself), Admin → Settings `PunchSwitch`. Monday email: `summary.punch_notes`.
+  Contacts tab `PunchLogCard` (+ POST /api/punch-preview to yourself), Admin → Settings `PunchSwitch`. 
 
 ## Project keys
 - Projects can share a number (two sites on one contract). Each project's key is `project_id`, blank

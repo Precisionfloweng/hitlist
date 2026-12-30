@@ -108,7 +108,7 @@ function toProject(p: Rec, queue: Rec[], punch?: Map<string, number>, all: Rec[]
     dropboxPath: p.dropbox_path || "", docsUpdated: p.docs_updated || "", docsStatus: p.docs_status || "",
     punchSent: p.punch_sent || "", punchFile: p.punch_file || "",
     valuesUpdated: p.values_updated || "", valuesStatus: p.values_status || "",
-    punchEmails: (["daily", "followups", "off"].includes(p.punch_emails) ? p.punch_emails : "weekly") as Project["punchEmails"],
+    punchEmails: (["weekly", "daily", "followups"].includes(p.punch_emails) ? p.punch_emails : "off") as Project["punchEmails"],
     punchDue: p.punch_due || "",
   };
 }

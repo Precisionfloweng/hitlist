@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import json
 import logging
 from collections import defaultdict
@@ -157,57 +159,80 @@ def _text(projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> str:
     return "\n\n".join(out)
 
 
-def punch_notes(store: HitlistStore, now: datetime | None = None) -> dict[str, list[str]]:
-    """Per project key, what happened with deficiency emails in the last week, for the Monday email."""
+def punch_notes(store: HitlistStore, now: datetime | None = None) -> dict[str, str]:
+    """Per project key, ONE short line about its deficiency emails for the Monday email (only when there's something
+    to say): what went out (or would have) in the last week, anything stuck, and what's next."""
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(days=8)).astimezone(timezone.utc).isoformat()
     try:
         rows = store.rows("PunchEmails")
     except Exception:  # noqa: BLE001 - tab not created yet
-        return {}
-    out: dict[str, list[str]] = defaultdict(list)
-    for r in sorted(rows, key=lambda r: r.get("sent_at", "")):
-        if r.get("sent_at", "") < since:
-            continue
-        kind = "follow-up" if r.get("kind") == "followup" else "deficiency list"
-        new = len([x for x in (r.get("new_ids") or "").split(",") if x])
-        what = f"{kind}, {r.get('items') or 0} items" + (f" ({new} new)" if new else "")
-        st = r.get("status")
-        if st == "sent":
-            seen = r.get("viewed_by") or (f"viewed {r.get('views')} time(s)" if (r.get("views") or "0") != "0" else "not opened yet")
-            out[r["project_number"]].append(f"Sent {kind} ({r.get('items') or 0} items): {seen}")
-        elif st == "would_send":
-            out[r["project_number"]].append(f"Would have sent a {what} (automatic deficiency emails are off)")
-        elif st == "failed":
-            out[r["project_number"]].append(f"Deficiency email NOT sent: {r.get('message', '')}")
-        elif st == "flag":
-            out[r["project_number"]].append(f"{r.get('message', '')}: give the customer a call")
-    # what's lined up next (from each project's last sync)
-    for p in store.rows("Projects"):
-        if (p.get("punch_due") or "").strip():
-            out[project_key(p)].append(p["punch_due"].strip())
-    # the last two emails sent, both never opened (and at least 2 days old)
-    by_project: dict[str, list[dict[str, str]]] = defaultdict(list)
+        rows = []
+    by_key: dict[str, list[dict[str, str]]] = defaultdict(list)
     for r in rows:
-        if r.get("status") == "sent":
-            by_project[r["project_number"]].append(r)
-    old = (now - timedelta(days=2)).astimezone(timezone.utc).isoformat()
-    for key, sent in by_project.items():
-        last2 = sorted(sent, key=lambda r: r.get("sent_at", ""))[-2:]
-        if len(last2) == 2 and all((r.get("views") or "0") == "0" and r.get("sent_at", "") < old for r in last2):
-            out[key].append("The last two deficiency emails were never opened: check the customer is getting them")
-    return dict(out)
+        by_key[r.get("project_number", "")].append(r)
+    due = {project_key(p): (p.get("punch_due") or "").strip() for p in store.rows("Projects")}
+
+    def day(stamp: str) -> str:
+        try:
+            return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%a")
+        except ValueError:
+            return ""
+
+    out: dict[str, str] = {}
+    for key in set(by_key) | {k for k, v in due.items() if v}:
+        recent = sorted((r for r in by_key.get(key, []) if r.get("sent_at", "") >= since), key=lambda r: r.get("sent_at", ""))
+        parts: list[str] = []
+        last = {st: next((r for r in reversed(recent) if r.get("status") == st), None) for st in ("sent", "would_send", "failed", "flag")}
+        if last["sent"]:
+            r = last["sent"]
+            seen = "viewed by " + r["viewed_by"].replace(" | ", ", ") if r.get("viewed_by") else (
+                "viewed" if (r.get("views") or "0") != "0" else "not opened yet")
+            parts.append(f"sent {day(r.get('sent_at', ''))} ({r.get('items') or 0} items, {seen})")
+        if last["would_send"]:
+            r = last["would_send"]
+            new = len([x for x in (r.get("new_ids") or "").split(",") if x])
+            parts.append(f"would have sent {day(r.get('sent_at', ''))}" + (f" ({new} new)" if new else " (follow-up)"))
+        if last["failed"]:
+            parts.append(f"NOT sent: {last['failed'].get('message', '')[:90]}")
+        if last["flag"]:
+            parts.append("no answer to 4 follow-ups: call the customer")
+        sent_all = sorted((r for r in by_key.get(key, []) if r.get("status") == "sent"), key=lambda r: r.get("sent_at", ""))[-2:]
+        old = (now - timedelta(days=2)).astimezone(timezone.utc).isoformat()
+        if len(sent_all) == 2 and all((r.get("views") or "0") == "0" and r.get("sent_at", "") < old for r in sent_all):
+            parts.append("last two never opened: check they're getting them")
+        if due.get(key):
+            nxt = due[key]
+            m = re.match(r".*?due (\w+ \w+ \d+), 7 AM \((.*)\)$", nxt)
+            parts.append(f"next: {m.group(1)} ({m.group(2)})" if m else nxt)
+        if parts:
+            out[key] = " · ".join(parts)
+    return out
 
 
-def _punch_block(projects: list[dict[str, Any]], notes: dict[str, list[str]]) -> tuple[str, str]:
+def _punch_table(projects: list[dict[str, Any]], notes: dict[str, str], title: str) -> tuple[str, str]:
+    """A small two-column table: project, one line about its deficiency emails. Empty when there's nothing to say."""
     lines = [(p, notes[project_key(p)]) for p in projects if notes.get(project_key(p))]
     if not lines:
         return "", ""
-    html = (f'<p style="margin:18px 0 6px;font-weight:bold">Deficiency emails</p><ul style="margin:0;padding-left:20px">' +
-            "".join(f"<li><b>{esc(p['project_number'])} {esc(p['name'])}</b>: {'; '.join(esc(n) for n in ns)}</li>" for p, ns in lines) +
-            "</ul>")
-    text = "\n\nDeficiency emails\n" + "\n".join(f" - {p['project_number']} {p['name']}: {'; '.join(ns)}" for p, ns in lines)
+    td = f'style="padding:6px 10px;border-top:1px solid #e3e8ef;font-family:{FONT};font-size:13px;vertical-align:top"'
+    html = (f'<p style="margin:20px 0 6px;font-family:{FONT};font-size:15px;font-weight:bold">{esc(title)}</p>'
+            f'<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border:1px solid #e3e8ef">' +
+            "".join(f'<tr><td {td}><b>{esc(p["project_number"])}</b> {esc(p["name"])}</td><td {td}>{esc(n)}</td></tr>' for p, n in lines) +
+            "</table>")
+    text = f"\n\n{title.upper()}\n" + "\n".join(f" - {p['project_number']} {p['name']}: {n}" for p, n in lines)
     return html, text
+
+
+def _off_line(projects: list[dict[str, Any]], modes: dict[str, str]) -> tuple[str, str]:
+    """Techs: one line naming their projects whose automatic deficiency emails are off."""
+    off = [p for p in projects if modes.get(project_key(p), "off") == "off"]
+    if not off:
+        return "", ""
+    nums = ", ".join(p["project_number"] for p in off[:8]) + (f" and {len(off) - 8} more" if len(off) > 8 else "")
+    msg = (f"Automatic deficiency emails are off for {nums}. To have Hitlist send the deficiency list for you, "
+           f"turn them on in the project's Contacts tab.")
+    return (f'<p style="margin:16px 0 0;font-family:{FONT};font-size:13px;color:{MUTED}">{esc(msg)}</p>', "\n\n" + msg)
 
 
 def _body(intro: str, projects: list[dict[str, Any]], app_url: str, show_tech: bool) -> tuple[str, str]:
@@ -218,11 +243,6 @@ def _body(intro: str, projects: list[dict[str, Any]], app_url: str, show_tech: b
               f'"Fixed – ready for retest" on the website. Last deficiency list is the newest file in the project\'s Dropbox '
               f'Deficiency Reports folder.</p>')
     return html, intro + "\n\n" + _text(projects, app_url, show_tech)
-
-
-def _with_punch(body: tuple[str, str], projects: list[dict[str, Any]], notes: dict[str, list[str]]) -> tuple[str, str]:
-    h, t = _punch_block(projects, notes)
-    return body[0] + h, body[1] + t
 
 
 log = logging.getLogger(__name__)
@@ -305,6 +325,9 @@ def send_weekly_summary(store: HitlistStore, settings: Settings, mailer: Mailer,
     new_admin, new_admin_text = whats_new_block(entries, admin=True, now=now, app_url=settings.app_url)
     projects = active_projects(store, now, settings.results_dir)
     notes = punch_notes(store, now)
+    from .punchmail import mode_of
+    modes = {project_key(p): mode_of(p) for p in store.rows("Projects")}
+    live = next((r.get("value", "") for r in store.rows("Settings") if r.get("setting") == "punch_emails_live"), "") == "on"
     by_email: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for p in projects:
         email = store.email_for(p.get("tech", ""))
@@ -313,14 +336,20 @@ def send_weekly_summary(store: HitlistStore, settings: Settings, mailer: Mailer,
     sent = {}
     intro = "Here are your projects and when each was last synced. Click a project to open it, and press Sync on any you've worked on this week."
     for email, mine in by_email.items():
-        html, text = _with_punch(_body(intro, mine, settings.app_url, show_tech=False), mine, notes)
+        html, text = _body(intro, mine, settings.app_url, show_tech=False)
+        # deficiency emails: nothing while switched off company-wide; then one line per project that has them on
+        if live:
+            on = [p for p in mine if modes.get(project_key(p), "off") != "off"]
+            h, t = _punch_table(on, notes, "Deficiency emails")
+            oh, ot = _off_line(mine, modes)
+            html, text = html + h + oh, text + t + ot
         # the techs' email: their projects first, What's new at the bottom
         mailer.send([email], "Weekly Hitlist summary", html + (f'<div style="height:22px"></div>{new_tech}' if new_tech else ""),
                     dry_run, text=text + ("\n\n" + new_tech_text.rstrip() if new_tech_text else ""))
         sent[email] = len(mine)
     for email in admin_emails(store, settings):
-        html, text = _with_punch(_body("All active projects, the longest since a sync first.", projects, settings.app_url, show_tech=True),
-                                 projects, notes)
-        mailer.send([email], "Weekly Hitlist summary: all projects", new_admin + html, dry_run, text=new_admin_text + text)
+        html, text = _body("All active projects, the longest since a sync first.", projects, settings.app_url, show_tech=True)
+        h, t = _punch_table(projects, notes, "Deficiency emails" + ("" if live else " (switched off: nothing was sent)"))
+        mailer.send([email], "Weekly Hitlist summary: all projects", new_admin + html + h, dry_run, text=new_admin_text + text + t)
         sent[email] = len(projects)
     return sent

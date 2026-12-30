@@ -26,7 +26,7 @@ SCHEMA: dict[str, list[str]] = {
                  "last_sync_by",
                  # overall % complete by work per unit (hitlist/completion.py); the website updates it when weights change
                  "complete_pct",
-                 # automatic deficiency emails for this project: weekly (blank = weekly) | daily | followups | off
+                 # automatic deficiency emails for this project: blank = off (the default) | weekly | daily | followups
                  "punch_emails",
                  # what the next automatic deficiency email will be, worked out after each sync (blank = none due)
                  "punch_due"],

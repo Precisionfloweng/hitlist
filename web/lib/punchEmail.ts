@@ -38,5 +38,5 @@ export async function setPunchMode(project: string, mode: PunchMode) {
   await ensureHeader("Projects");
   const p = (await readTab("Projects", true)).find((r) => keyOf(r) === project);
   if (!p) throw new Error("Project not found");
-  await updateRow("Projects", p._row, { ...p, punch_emails: mode === "weekly" ? "" : mode });
+  await updateRow("Projects", p._row, { ...p, punch_emails: mode === "off" ? "" : mode });   // blank = Off (the default)
 }

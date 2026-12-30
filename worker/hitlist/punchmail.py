@@ -1,6 +1,6 @@
 """Automatic deficiency list emails: which projects get one, when, and what kind.
 
-Weekly (default): Mondays, when there are new Open/Recheck items since the last email. Daily: weekdays, same rule.
+Off by default (each project's tech turns it on). Weekly: Mondays, when there are new Open/Recheck items since the last email. Daily: weekdays, same rule.
 Follow-up (Mondays, any mode but Off): nothing new, items still open, 14+ days since the last email, no customer
 response in the last 7 days, and at least one open item the customer hasn't marked Fixed; at most 4 in a row, then
 the Monday email flags it for a phone call instead. Never more than one deficiency email per project per day.
@@ -23,7 +23,7 @@ BUILD_HOUR, SEND_HOUR = 5, 7
 
 def mode_of(project: dict[str, str]) -> str:
     m = (project.get("punch_emails") or "").strip().lower()
-    return m if m in MODES else "weekly"
+    return m if m in MODES else "off"          # blank = Off: techs turn each project on themselves
 
 
 def runs_today(mode: str, day: date) -> bool:

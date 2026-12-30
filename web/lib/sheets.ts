@@ -16,7 +16,7 @@ export const SCHEMA = {
     "last_sync_by",
     // overall % complete by work per unit (lib/completion.ts); written by the server, and here when weights change
     "complete_pct",
-    // automatic deficiency emails for this project: weekly (blank = weekly) | daily | followups | off
+    // automatic deficiency emails for this project: blank = off (the default) | weekly | daily | followups
     "punch_emails",
     // what the next automatic deficiency email will be, worked out by the server after each sync (blank = none due)
     "punch_due"],

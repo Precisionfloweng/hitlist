@@ -760,10 +760,22 @@ def _synced(tmp_path, sample_export, live=False):
     store, s = make_store(), _report_settings(tmp_path)
     if live:
         store.append("Settings", [{"setting": "punch_emails_live", "value": "on"}])
-    store.update_project("99-001", dropbox_id="id:job")
+    store.update_project("99-001", dropbox_id="id:job", punch_emails="weekly")     # the tech turned them on
     store.request_refresh("99-001", "tech@example.com")
     process_next(store, s, Mailer("app@example.com", ""), export_fn=lambda n: sample_export)
     return store, s
+
+
+def test_deficiency_emails_are_off_until_a_tech_turns_them_on(tmp_path, sample_export):
+    from hitlist.punchmail import mode_of
+    from hitlist.runner import punch_tick
+    assert mode_of({"punch_emails": ""}) == "off" and mode_of({}) == "off"
+    store, s = make_store(), settings(tmp_path)                 # a project nobody has turned on
+    store.update_project("99-001", punch_due="old")
+    store.request_refresh("99-001", "tech@example.com")
+    process_next(store, s, Mailer("app@example.com", ""), export_fn=lambda n: sample_export)
+    assert store.project("99-001")["punch_due"] == ""
+    assert punch_tick(store, s, datetime(2026, 12, 21, 5, 1).astimezone()) == 0 and not store.rows("PunchEmails")
 
 
 def test_a_sync_notes_the_next_deficiency_email(tmp_path, sample_export):
@@ -826,14 +838,26 @@ def test_the_report_is_the_current_list(tmp_path, sample_export):
     assert done["status"] == "done" and "No deficiency email after all" in done["message"]
 
 
-def test_monday_email_lists_punch_emails(tmp_path):
-    store, s, mail = make_store(), settings(tmp_path), Mailer("app@example.com", "")
+def test_monday_email_deficiency_section_is_short(tmp_path):
+    store, s = make_store(), settings(tmp_path)
     now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
-    store.update_project("99-001", last_sync=(now - timedelta(days=1)).isoformat())
+    store.update_project("99-001", last_sync=(now - timedelta(days=1)).isoformat(), punch_emails="daily",
+                         punch_due="Deficiency email due Tue Dec 22, 7 AM (2 new items)")
     store.append("PunchEmails", [
-        {"project_number": "99-001", "id": "1", "kind": "new", "status": "would_send", "sent_at": "2026-12-21T11:10:00+00:00",
-         "items": "2", "new_ids": "1,3"},
-        {"project_number": "99-001", "id": "0", "kind": "new", "status": "sent", "sent_at": "2026-12-01T13:00:00+00:00", "views": "0"}])
+        {"project_number": "99-001", "id": str(i), "kind": "new", "status": "would_send", "sent_at": f"2026-12-{15 + i}T11:10:00+00:00",
+         "items": "2", "new_ids": "1,3"} for i in range(5)])                       # a week of daily checks
+    mail = Mailer("app@example.com", "")
     send_weekly_summary(store, s, mail, now=now, dry_run=True, whats_new=[])
-    text = next(m for m in mail.sent if m["To"] == "tech@example.com").get_body(("plain",)).get_content()
-    assert "Deficiency emails" in text and "Would have sent a deficiency list, 2 items (2 new)" in text
+    tech = next(m for m in mail.sent if m["To"] == "tech@example.com").get_body(("plain",)).get_content()
+    boss = next(m for m in mail.sent if m["To"] == "boss@example.com").get_body(("plain",)).get_content()
+    assert "DEFICIENCY EMAILS" not in tech and "deficiency emails are off" not in tech     # switched off: nothing for techs
+    line = next(l for l in boss.splitlines() if l.startswith(" - 99-001"))
+    assert line.count("would have sent") == 1 and "(2 new)" in line and "next: Tue Dec 22 (2 new items)" in line
+    # switched on: the tech sees the same one line, and a single reminder for projects that are off
+    store.append("Settings", [{"setting": "punch_emails_live", "value": "on"}])
+    store.append("Projects", [{"project_number": "99-002", "name": "Second Job", "tech": "Taylor Tech", "status": "active",
+                               "last_sync": (now - timedelta(days=2)).isoformat()}])
+    mail = Mailer("app@example.com", "")
+    send_weekly_summary(store, s, mail, now=now, dry_run=True, whats_new=[])
+    tech = next(m for m in mail.sent if m["To"] == "tech@example.com").get_body(("plain",)).get_content()
+    assert "DEFICIENCY EMAILS" in tech and "Automatic deficiency emails are off for 99-002" in tech

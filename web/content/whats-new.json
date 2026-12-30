@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-30",
+  "audience": "all",
+  "title": "Deficiency emails start Off; shorter Monday email",
+  "text": "Automatic deficiency emails are now Off for every project until its tech turns them on (Contacts tab). The Monday email shows one short line per project about them, and nothing while they're switched off."
+ },
+ {
   "date": "2026-12-17",
   "audience": "all",
   "title": "Your syncs decide when deficiency emails go",
