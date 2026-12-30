@@ -30,16 +30,14 @@ export default function GettingStarted({ onClose, connected, senderName, isMe, r
             published by Microsoft&quot;; that&apos;s normal. Back in Hitlist, <b>Send me a test email</b> checks it worked.
           </Step>
           <Step n={2} done={recipients > 0} title="Add the contacts">
-            {recipients > 0 ? `${recipients} contact${recipients === 1 ? " is" : "s are"} marked on list.` : "None yet."} In the list below, tick <b>On list</b> for each person who gets the deficiency list and pick <b>To</b> or <b>Cc</b>.
+            In the <b>Add a contact</b> box on this tab, type the person&apos;s name, position, company, trade and email, then click <b>Add</b>.
+            In the list, tick <b>On list</b> for each person who should get the deficiency list and pick <b>To</b> or <b>Cc</b>.
           </Step>
           <Step n={3} done={mode !== "off"} title="Turn this project on">
             Pick <b>Weekly</b> (Mondays 7 AM) or <b>Daily</b> (the next weekday 7 AM) in the Deficiency emails box. Projects start <b>Off</b>.
           </Step>
           <Step n={4} done={null} title="Check it with a preview">
             <b>Send me a preview</b> emails you exactly what the contacts would get. Only you get it.
-          </Step>
-          <Step n={5} done={null} title="Keep syncing">
-            After you add deficiencies in BuildingStart, press <b>Sync</b>. Hitlist compares the open items to the last email and the box shows what&apos;s next, e.g. <i>Deficiency email due Mon, 7 AM (3 new items)</i>. That morning it makes a fresh PDF, saves it to Dropbox and sends it with the list attached.
           </Step>
         </ol>
         <div className="gs-how">
@@ -54,7 +52,7 @@ export default function GettingStarted({ onClose, connected, senderName, isMe, r
           <b>Good to know</b>
           <ul>
             <li>Emails only go out when there are new items since the last one, never more than one a day.</li>
-            <li>If nothing is new, a <b>follow-up</b> goes out after 14 days, but not if the customer answered online in the last week or marked every open item Fixed. After 4 with no answer it stops, and the Monday email says to call.</li>
+            <li>If nothing is new, a <b>follow-up</b> goes out after 14 days, but not if the customer answered online in the last week or marked every open item Fixed.</li>
             <li>The email&apos;s link opens the list without a sign-in for 60 days. The <b>Deficiency emails sent</b> box shows who viewed it.</li>
             <li><b>📄 Create new PDF → Dropbox</b> (Deficiencies tab) makes a fresh BuildingStart Deficiency Report right away and saves it to the project&apos;s
               Dropbox Deficiency Reports folder, without emailing anyone. Each automatic email does the same before it sends.</li>
